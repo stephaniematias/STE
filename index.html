@@ -472,7 +472,7 @@
     .dx-art { position: absolute; right: -4px; bottom: -6px; width: min(44%, 290px); height: auto; pointer-events: none; }
     @media (max-width: 560px) { .dx-hero > div.dx-herotxt { max-width: 100%; } .dx-art { width: 128px; top: 8px; bottom: auto; opacity: .9; } .dx-hero h1 { max-width: 62%; } .dx-ask { max-width: 62%; } }
     .dx-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    @media (min-width: 980px) { .dx-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } .dx-span2 { grid-column: 1 / -1; } }
+    @media (min-width: 1100px) { .dx-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } .dx-span2 { grid-column: 1 / -1; } }
     .dx-grid .custom-card { margin-bottom: 0 !important; }
     .dx-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 18px 18px 16px; min-width: 0; color: var(--text-main); scroll-margin-top: 76px; }
     .dx-card h2 { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 600; line-height: 1.2; }
@@ -601,6 +601,17 @@
     .dx-seg.scroll::-webkit-scrollbar { display: none; }
     .dx-seg.scroll button { flex: 1 0 auto; white-space: nowrap; padding: 10px 16px; }
     .dx-seg.scroll { margin-bottom: 18px; }
+
+    /* Encaixe dos campos nos cartões */
+    .dx-main input, .dx-main select, .dx-main textarea { min-width: 0; max-width: 100%; }
+    .dx-main .grid > *, .dx-main .dx-grid > * { min-width: 0; }
+    .dx-main .flex:has(> input, > select) { flex-wrap: wrap; }
+    .dx-main .flex:has(> input, > select) > input, .dx-main .flex:has(> input, > select) > select { flex: 1 1 150px; }
+    .dx-main input[type="date"], .dx-main input[type="time"], .dx-main input[type="month"] { -webkit-appearance: none; appearance: none; min-height: 2.5rem; }
+    @media (min-width: 768px) and (max-width: 1099px) {
+      .dx-main .grid[class*="md:grid-cols-"] { grid-template-columns: minmax(0, 1fr) !important; }
+      .dx-main [class*="md:col-span-"] { grid-column: auto !important; }
+    }
   </style>
 </head>
 <body class="antialiased">
@@ -776,6 +787,7 @@
       { id: 'saude', label: 'Saúde & Autocuidado', icon: 'heart-pulse', group: 'Bem-estar' },
       { id: 'academia', label: 'Academia & Treinos', icon: 'dumbbell', group: 'Bem-estar' },
       { id: 'ciclo', label: 'Ciclo menstrual', icon: 'droplet', group: 'Bem-estar' },
+      { id: 'cabelo', label: 'Cronograma capilar', icon: 'sparkles', group: 'Bem-estar' },
       { id: 'descarrega', label: 'Descarrega a Cabeça', icon: 'brain', group: 'Bem-estar' },
       { id: 'agenda', label: 'Agenda', icon: 'calendar', group: 'Organização' },
       { id: 'tarefas', label: 'Tarefas', icon: 'check-circle', group: 'Organização' },
@@ -2122,6 +2134,11 @@
             <h2 class="font-serif-display text-xl font-bold mb-1">Consultas e exames</h2>
             <p class="text-xs text-[#8B7D95] mb-3">${apptSummaryHtml()}</p>
             <button onclick="saudeSetTab('medico')" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">Ver todos</button>
+          </div>
+          <div class="custom-card rounded-2xl p-6">
+            <h2 class="font-serif-display text-xl font-bold mb-1">Cuidados com o cabelo</h2>
+            <p class="text-xs text-[#8B7D95] mb-3">Plano da semana e dias de lavagem e tratamento.</p>
+            <button onclick="navigate('cabelo')" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">Abrir cronograma capilar</button>
           </div>
           </div>
           <div class="dx-pane" ${saudeTab !== 'corpo' ? 'hidden' : ''}>
@@ -7407,7 +7424,7 @@
     });
 
     // ---- Navegação ----
-    const DX_TABOF = { hoje: 'hoje', saude: 'saude', academia: 'saude', ciclo: 'saude', descarrega: 'saude', agenda: 'agenda', tarefas: 'agenda', habitos: 'agenda', ponto: 'agenda', revisao: 'agenda', financas: 'financas' };
+    const DX_TABOF = { hoje: 'hoje', cabelo: 'saude', saude: 'saude', academia: 'saude', ciclo: 'saude', descarrega: 'saude', agenda: 'agenda', tarefas: 'agenda', habitos: 'agenda', ponto: 'agenda', revisao: 'agenda', financas: 'financas' };
     function dxTab(screen) { return DX_TABOF[screen] || 'mais'; }
     function renderNav() {
       const c = document.getElementById('nav-links-container');
@@ -7441,8 +7458,9 @@
         if (el) el.scrollIntoView({ behavior: steScroll(), block: 'start' }); else window.scrollTo({ top: 0 });
       }, 90);
     }
-    const SAUDE_SEC = { 'Medidas': 'corpo', 'Rotina de Skincare': 'corpo', 'Cronograma': 'corpo', 'Rotina Alimentar': 'nutricao', 'Água': 'nutricao', 'Lista de compras': 'nutricao', 'Sono': 'mente', 'Suplementos': 'medico', 'Consultas': 'medico' };
+    const SAUDE_SEC = { 'Cronograma Capilar': 'corpo', 'Medidas': 'corpo', 'Rotina de Skincare': 'corpo', 'Cronograma': 'corpo', 'Rotina Alimentar': 'nutricao', 'Água': 'nutricao', 'Lista de compras': 'nutricao', 'Sono': 'mente', 'Suplementos': 'medico', 'Consultas': 'medico' };
     function navigate(screenId, section) {
+      if (screenId === 'cabelo') { screenId = 'saude'; section = 'Cronograma Capilar'; saudeTab = 'corpo'; }
       if (screenId === 'saude') { if (section && SAUDE_SEC[section]) saudeTab = SAUDE_SEC[section]; else if (currentScreen !== 'saude') saudeTab = 'resumo'; }
       if (screenId === 'academia' && currentScreen !== 'academia') academiaTab = 'hoje';
       if (screenId === 'financas' && currentScreen !== 'financas') finTab = 'mes';
