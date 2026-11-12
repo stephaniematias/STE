@@ -612,6 +612,34 @@
       .dx-main .grid[class*="md:grid-cols-"] { grid-template-columns: minmax(0, 1fr) !important; }
       .dx-main [class*="md:col-span-"] { grid-column: auto !important; }
     }
+
+    /* Agenda em calendário, janela de novo evento e ponto no topo */
+    .ag-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+    .ag-cal .dow { font: 700 10px 'Manrope', sans-serif; color: var(--text-muted); padding: 2px 0 6px; }
+    .ag-cal button { min-height: 56px; border-radius: 16px; border: 1px solid transparent; background: transparent; color: var(--text-main); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 8px 0 4px; font-family: 'Manrope', sans-serif; }
+    .ag-cal button.empty { visibility: hidden; }
+    .ag-cal button b { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+    .ag-cal button.today b { border: 2px solid var(--primary); }
+    .ag-cal button.sel b { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .ag-cal .dots { display: flex; gap: 3px; height: 5px; }
+    .ag-cal .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+    @media (min-width: 768px) { .ag-cal button { min-height: 72px; } }
+    .ag-ov { position: fixed; inset: 0; z-index: 70; background: rgba(20, 15, 50, .5); display: flex; align-items: flex-end; justify-content: center; padding: 0; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .ag-sheet { width: 100%; max-width: 520px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; background: var(--card-bg); color: var(--text-main); border-radius: 28px 28px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, .5); box-sizing: border-box; }
+    .ag-sheet h2 { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; }
+    @media (min-width: 768px) { .ag-ov { align-items: center; padding: 24px; } .ag-sheet { border-radius: 28px; } }
+    .dx-pttop { margin-bottom: 16px; }
+    .dx-pttop > .custom-card { margin-bottom: 0 !important; }
+    .dx-main details > summary { list-style: none; }
+    .dx-main details > summary::-webkit-details-marker { display: none; }
+    .dx-main details > summary::after { content: '▾'; float: right; color: var(--primary); }
+    .dx-main details[open] > summary::after { content: '▴'; }
+
+    /* Início sem ilustração */
+    .dx-hero > div.dx-herotxt { max-width: none !important; }
+    .dx-hero h1, .dx-ask { max-width: none !important; }
+    .dx-hero blockquote { max-width: 560px; }
+    .dx-grid > .dx-span2 > .custom-card { margin-bottom: 0 !important; }
   </style>
 </head>
 <body class="antialiased">
@@ -788,10 +816,9 @@
       { id: 'academia', label: 'Academia & Treinos', icon: 'dumbbell', group: 'Bem-estar' },
       { id: 'ciclo', label: 'Ciclo menstrual', icon: 'droplet', group: 'Bem-estar' },
       { id: 'cabelo', label: 'Cronograma capilar', icon: 'sparkles', group: 'Bem-estar' },
-      { id: 'descarrega', label: 'Descarrega a Cabeça', icon: 'brain', group: 'Bem-estar' },
       { id: 'agenda', label: 'Agenda', icon: 'calendar', group: 'Organização' },
       { id: 'tarefas', label: 'Tarefas', icon: 'check-circle', group: 'Organização' },
-      { id: 'habitos', label: 'Hábitos & Contadores', icon: 'target', group: 'Organização' },
+      { id: 'habitos', label: 'Hábitos', icon: 'target', group: 'Organização' },
       { id: 'ponto', label: 'Registrar Ponto', icon: 'clock', group: 'Organização' },
       { id: 'revisao', label: 'Revisão semanal', icon: 'check-circle', group: 'Organização' },
       { id: 'financas', label: 'Finanças', icon: 'gem', group: 'Vida' },
@@ -1341,9 +1368,6 @@
     }
 
 
-
-
-
     // ---- Busca global: telas, tarefas, compromissos, gastos, notas, pessoas, viagens, memórias, hábitos e estudos ----
     // Não indexa o Cofre (cartas criptografadas), a Carta para Deus, pedidos de oração nem gratidão.
     let pgRes = [];
@@ -1406,8 +1430,6 @@
       });
       box.innerHTML = html || '<p class="pg-none">Nada encontrado para "' + esc(raw.trim()) + '".</p>';
     }
-
-
 
     // ---- Resumo do dia (tela Hoje) ----
     function fmtFalta(d) {
@@ -1675,8 +1697,6 @@
       const pr = ptRegister; ptRegister = function () { pr.apply(this, arguments); steSound('soft'); };
     })();
 
-
-
     // ---- Resumo da semana ----
     function taskWeekSummaryHtml() {
       const hoje = isoDay(new Date()), keys = weekKeys(0);
@@ -1890,76 +1910,6 @@
       if (!criados) alert('Esses compromissos já existem nesta semana.');
       renderScreen();
     }
-    function renderAgenda(container) {
-      const hoje = isoDay(new Date()), lista = eventsForDay(agendaDay), externos = externalForDay(agendaDay);
-      const rotulo = new Date(agendaDay + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
-      const btn = 'w-9 h-9 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] font-bold text-sm';
-      container.innerHTML = `
-        <header class="mb-6">
-          <p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Organização</p>
-          <h1 class="font-serif-display text-3xl font-bold">Agenda</h1>
-          <p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Compromissos e linha do tempo</p>
-        </header>
-
-        ${agendaWeekSummaryHtml()}
-
-        <div class="custom-card rounded-2xl p-6 mb-6">
-          <h2 class="font-serif-display text-xl font-bold mb-1">Modelos prontos</h2>
-          <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-3">Cria compromissos de exemplo a partir do dia em exibição, sem apagar os que você já tem.</p>
-          <div class="flex flex-wrap gap-2">${Object.keys(AGENDA_TEMPLATES).map(k => '<button onclick="useAgendaTemplate(\'' + k + '\')" class="px-3 py-2 rounded-xl border border-[#A56ABD] text-[#A56ABD] text-xs font-bold">' + esc(AGENDA_TEMPLATES[k].label) + '</button>').join('')}</div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="md:col-span-2 custom-card rounded-2xl p-6">
-            <div class="flex items-center justify-between mb-4">
-              <button onclick="shiftAgendaDay(-1)" aria-label="Dia anterior" class="${btn}">‹</button>
-              <div class="text-center">
-                <h2 class="font-serif-display text-lg font-bold capitalize">${rotulo}${agendaDay === hoje ? ' · hoje' : ''}</h2>
-                ${agendaDay !== hoje ? '<button onclick="goToday()" class="text-[11px] font-semibold text-[#A56ABD] underline">Voltar para hoje</button>' : ''}
-              </div>
-              <button onclick="shiftAgendaDay(1)" aria-label="Próximo dia" class="${btn}">›</button>
-            </div>
-            <div class="grid grid-cols-7 gap-1 mb-4">${weekKeysAround(agendaDay).map(k => { const n = eventsForDay(k).length + externalForDay(k).length; return '<button onclick="jumpAgendaDay(\'' + k + '\')" aria-label="' + WD[(new Date(k + 'T00:00:00').getDay() + 6) % 7] + ' ' + fmtDM(k) + (n ? ', ' + n + (n === 1 ? ' compromisso' : ' compromissos') : ', sem compromissos') + '" class="text-center py-1.5 rounded-lg ' + (k === agendaDay ? 'bg-[#A56ABD] text-white' : k === hoje ? 'border border-[#C6A467]' : 'border border-transparent hover:border-[#EFE1F5] dark:hover:border-[#3D224D]') + '"><span class="block text-[9px] font-bold uppercase ' + (k === agendaDay ? '' : 'text-[#8B7D95]') + '">' + WD[(new Date(k + 'T00:00:00').getDay() + 6) % 7] + '</span><span class="block text-xs font-bold">' + k.slice(8, 10) + '</span><span class="block w-1 h-1 mx-auto mt-0.5 rounded-full ' + (n ? (k === agendaDay ? 'bg-white' : 'bg-[#A56ABD]') : 'bg-transparent') + '"></span></button>'; }).join('')}</div>
-            <div class="space-y-3">
-              ${lista.length ? lista.map(eventRowHtml).join('') : (externos.length ? '' : '<p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] text-center py-6">Nenhum compromisso neste dia.</p>')}
-            </div>
-            ${externos.length ? '<p class="text-[10px] font-bold uppercase text-[#8B7D95] mt-4 mb-2">De outras abas</p><div class="space-y-2">' + externos.map(externalRowHtml).join('') + '</div>' : ''}
-          </div>
-
-          <div class="custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-4">Adicionar</h2>
-            <div class="space-y-3">
-              <div>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Data</label>
-                <input type="date" id="event-date" value="${agendaDay}" class="w-full mt-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              </div>
-              <div>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Horário</label>
-                <input type="time" id="event-time" value="10:00" class="w-full mt-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              </div>
-              <div>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Título</label>
-                <input type="text" id="event-title" placeholder="Nome do compromisso" onkeydown="if (event.key === 'Enter') addEvent()" class="w-full mt-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              </div>
-              <div>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Local</label>
-                <input type="text" id="event-place" placeholder="Ex: Presencial, Zoom" class="w-full mt-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              </div>
-              <div>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Categoria</label>
-                <select id="event-cat" class="w-full mt-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">${TASK_CATS.map(c => '<option value="' + c + '">' + (c || 'Sem categoria') + '</option>').join('')}</select>
-              </div>
-              <div>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Repetir</label>
-                <select id="event-recur" class="w-full mt-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs"><option value="">Não repete</option><option value="weekly">Toda semana</option><option value="monthly">Todo mês</option></select>
-              </div>
-              <button onclick="addEvent()" class="w-full py-2.5 mt-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">Salvar</button>
-              <p id="event-msg" aria-live="polite" class="text-[11px] font-semibold text-red-600 dark:text-red-400"></p>
-            </div>
-          </div>
-        </div>
-      `;
-    }
 
     // ---- Resumo da semana e do mês ----
     function habitPeriodStats(keys, weeksPassed) {
@@ -2056,8 +2006,8 @@
       container.innerHTML = `
         <header class="mb-6">
           <p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Constância</p>
-          <h1 class="font-serif-display text-3xl font-bold">Hábitos & Contadores</h1>
-          <p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Acompanhe sua rotina com leveza</p>
+          <h1 class="font-serif-display text-3xl font-bold">Hábitos</h1>
+          <p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Crie hábitos e acompanhe sua rotina com leveza</p>
         </header>
 
         ${habTabsHtml()}
@@ -2071,40 +2021,14 @@
             <div class="space-y-3 mb-6">
               ${habitsListHtml()}
             </div>
-            <div class="flex gap-2">
-              <input type="text" id="new-habit-title" placeholder="Novo hábito..." class="flex-1 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              <button onclick="addHabit()" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">+ Adicionar</button>
-            </div>
+            ${habitNewFormHtml()}
           </div>
 
-          <div class="custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-4">Contadores Diários</h2>
-            <div class="space-y-4">
-              <div class="p-4 rounded-xl bg-[#FAF5FC] dark:bg-[#2C153A] border border-[#EFE1F5] dark:border-[#3D224D] flex items-center justify-between">
-                <div>
-                  <p class="text-xs font-bold flex items-center gap-1.5"><span class="text-[#A56ABD]">${ico('droplet', 14)}</span>Água (Copos)</p>
-                  <p class="font-serif-display text-2xl font-bold mt-1">${counters.water} <span class="text-xs font-normal text-[#8B7D95]">/ ${waterGoal()} copos</span></p>
-                </div>
-                <div class="flex gap-1.5">
-                  <button onclick="adjustCounter('water', -1)" class="w-8 h-8 rounded-lg bg-white dark:bg-[#200B2B] border border-[#EFE1F5] dark:border-[#3D224D] font-bold text-xs">-</button>
-                  <button onclick="adjustCounter('water', 1)" class="w-8 h-8 rounded-lg bg-[#A56ABD] text-white font-bold text-xs">+</button>
-                </div>
-              </div>
-            </div>
-          </div>
           </div>
           <div class="dx-pane" ${habTab !== 'resumos' ? 'hidden' : ''}>
           ${habitWeekSummaryHtml()}
           ${habitMonthSummaryHtml()}
           ${pdCountersCardHtml()}
-
-          </div>
-          <div class="dx-pane" ${habTab !== 'modelos' ? 'hidden' : ''}>
-          <div class="custom-card rounded-2xl p-6">
-            <h3 class="font-serif-display text-xl font-bold mb-3">Modelos de rotina</h3>
-            <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-3">Cria hábitos de exemplo, já com grupo, para você editar. Não apaga os que você já tem.</p>
-            <div class="flex flex-col gap-2">${Object.keys(HABIT_TEMPLATES).map(k => '<button onclick="useHabitTemplate(\'' + k + '\')" class="px-3 py-2 rounded-xl border border-[#A56ABD] text-[#A56ABD] text-xs font-bold text-left">' + esc(HABIT_TEMPLATES[k].label) + '</button>').join('')}</div>
-          </div>
 
           </div>
         </div>
@@ -2147,36 +2071,6 @@
           ${skinCardHtml()}
           </div>
           <div class="dx-pane" ${saudeTab !== 'nutricao' ? 'hidden' : ''}>
-          <div class="md:col-span-2 custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-4">Água de hoje</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl bg-[#FAF5FC] dark:bg-[#2C153A] border border-[#EFE1F5] dark:border-[#3D224D]">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <p class="text-xs font-bold flex items-center gap-1.5"><span class="text-[#A56ABD]">${ico('droplet', 14)}</span>Água</p>
-                    <p class="font-serif-display text-2xl font-bold mt-1">${counters.water || 0} <span class="text-xs font-normal text-[#8B7D95]">/ ${waterGoal()} copos</span></p>
-                  </div>
-                  <div class="flex gap-1.5">
-                    <button onclick="adjustCounter('water', -1)" aria-label="Tirar 1 copo" class="h-9 min-w-9 px-2 rounded-lg bg-white dark:bg-[#200B2B] border border-[#EFE1F5] dark:border-[#3D224D] font-bold text-xs">−1</button>
-                    <button onclick="adjustCounter('water', 1)" aria-label="Adicionar 1 copo" class="h-9 min-w-9 px-2 rounded-lg bg-[#A56ABD] text-white font-bold text-xs">+1 copo</button>
-                  </div>
-                </div>
-                <div class="w-full bg-[#E7DBEF] dark:bg-[#3D224D] h-2 rounded-full overflow-hidden mt-3">
-                  <div class="${(counters.water || 0) >= waterGoal() ? 'bg-[#C6A467]' : 'bg-[#A56ABD]'} h-full" style="width: ${Math.min(100, ((counters.water || 0) / waterGoal()) * 100)}%"></div>
-                </div>
-                <div class="flex items-center gap-2 mt-3">
-                  <label for="goal-water" class="text-[10px] font-bold uppercase text-[#8B7D95]">Meta (copos)</label>
-                  <input type="text" inputmode="numeric" id="goal-water" value="${waterGoal()}" onchange="saveGoal('waterGoal', this.value)" class="w-16 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold">
-                </div>
-              </div>
-              <div>
-                <h3 class="text-xs font-bold flex items-center gap-1.5 mb-2"><span class="text-[#A56ABD]">${ico('droplet', 14)}</span>Últimos 7 dias, em copos (meta ${waterGoal()})</h3>
-                ${barChartSvg('water', waterGoal(), v => String(v), 'Copos de água por dia')}
-              </div>
-            </div>
-            <p id="goal-msg" aria-live="polite" class="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-2"></p>
-          </div>
-
           ${foodCardHtml()}
           ${shopCardHtml()}
           </div>
@@ -2217,11 +2111,6 @@
             </div>
           </div>
 
-          <div class="md:col-span-2 custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-1">Cabeça cheia?</h2>
-            <p class="text-xs text-[#8B7D95] mb-3">Escreva o que está pesando e escolha só o próximo passo.</p>
-            <button onclick="navigate('descarrega')" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">Abrir Descarrega a Cabeça</button>
-          </div>
           </div>
           <div class="dx-pane" ${saudeTab !== 'medico' ? 'hidden' : ''}>
           <div class="custom-card rounded-2xl p-6">
@@ -2943,12 +2832,6 @@
           <div class="dx-pane" ${academiaTab !== 'fichas' ? 'hidden' : ''}>
           ${wkData.workouts.map(wkCardHtml).join('')}
           <div class="custom-card rounded-2xl p-6">
-            <h3 class="font-serif-display text-xl font-bold mb-3">Modelos prontos</h3>
-            <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-3">Cria fichas de exemplo para você editar, sem apagar as que já existem.</p>
-            <div class="flex flex-col gap-2">${Object.keys(WK_TEMPLATES).map(k => '<button onclick="useTemplate(\'' + k + '\')" class="px-3 py-2 rounded-xl border border-[#A56ABD] text-[#A56ABD] text-xs font-bold text-left">' + esc(WK_TEMPLATES[k].label) + '</button>').join('')}</div>
-          </div>
-
-          <div class="custom-card rounded-2xl p-6">
             <h3 class="font-serif-display text-xl font-bold mb-2">Novo treino</h3>
             <input type="text" id="wk-new-name" maxlength="40" aria-label="Nome do novo treino" placeholder="Ex.: Treino D ou Cardio" onkeydown="if (event.key === 'Enter') newWorkout()" class="w-full mb-2 px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
             <button onclick="newWorkout()" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">+ Criar ficha</button>
@@ -2957,7 +2840,6 @@
           </div>
           <div class="dx-pane" ${academiaTab !== 'evolucao' ? 'hidden' : ''}>
           ${wkEvolutionHtml()}
-          ${wkSleepCardHtml()}
           </div>
         </div>
       `;
@@ -3845,7 +3727,6 @@
         </div>
       `;
     }
-
 
     // ================= Sonhos & Fé =================
     const DREAM_CATS = ['Amor', 'Saúde', 'Casa', 'Viagem', 'Prosperidade', 'Carreira', 'Fé', 'Desenvolvimento pessoal', 'Compras', 'Estudos', 'Família', 'Outro'];
@@ -5082,8 +4963,6 @@
       `;
     }
 
-
-
     function toggleTask(id) {
       const t = tasks.find(x => x.id === id);
       if (!t) return;
@@ -5266,13 +5145,7 @@
       syncHabits();
       renderScreen();
     }
-    function addHabit() {
-      const input = document.getElementById('new-habit-title');
-      if (!input || !input.value.trim()) return;
-      habits.push({ id: Date.now(), title: input.value.trim().slice(0, 60), streak: 0, done: false, weekGoal: 7, group: '' });
-      setStore('habitos', habits);
-      renderScreen();
-    }
+
     function deleteHabit(id) {
       habits = habits.filter(h => h.id !== id);
       setStore('habitos', habits);
@@ -5433,7 +5306,7 @@
       const recurEl = document.getElementById('event-recur'), recur = recurEl && ['weekly', 'monthly'].includes(recurEl.value) ? recurEl.value : '';
       events.push({ id: Date.now(), time, title: title.trim().slice(0, 80), place: place.trim().slice(0, 60), cat, date, recur, remind: true });
       setStore('events', events);
-      agendaDay = date;
+      agendaDay = date; agendaSheet = false; agendaMonth = '';
       renderScreen();
     }
     function deleteEvent(id) {
@@ -5601,7 +5474,6 @@
         (datas ? '<div class="mt-3">' + datas + '</div>' : '') + '</div></div>';
     }
 
-
     // ================= Viagens & Memórias =================
     let vgData = getStore('viagens', null);
     if (!vgData || typeof vgData !== 'object' || Array.isArray(vgData)) vgData = {};
@@ -5706,7 +5578,6 @@
         (mems ? '<div class="mt-4">' + mems + '</div>' : '<p class="text-xs text-[#8B7D95] mt-4">Nada por aqui ainda. Suas memórias aparecem em uma linha do tempo, da mais recente para a mais antiga.</p>') + '</div></div>';
     }
 
-
     // ================= Revisão semanal: tudo calculado a partir do que já foi registrado =================
     let revOff = 0;
     function revShift(d) { revOff = Math.min(0, revOff + d); renderScreen(); }
@@ -5755,7 +5626,6 @@
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">' + card('Hábitos', habHtml) + card('Treinos', treinoHtml) + card('Finanças', finHtml) + card('Ponto', pontoHtml) +
         (r.skin ? card('Skincare', '<p class="text-sm">Rotina completa: ' + (r.skin.am != null ? 'manhã ' + r.skin.am + '/7' : '') + (r.skin.am != null && r.skin.pm != null ? ' · ' : '') + (r.skin.pm != null ? 'noite ' + r.skin.pm + '/7' : '') + '.</p>') : '') + '</div>';
     }
-
 
     // ================= Documentos & Vencimentos (só nome, tipo e data: nunca números de documentos) =================
     const DOC_CATS = ['Documento', 'Exame', 'Vacina', 'Garantia', 'Assinatura', 'Contrato', 'Outro'];
@@ -5814,7 +5684,6 @@
         '<button onclick="dcAdd()" class="mt-3 px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-lg">Adicionar</button><p id="dc-msg" aria-live="polite" class="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1"></p></div>' +
         '<div class="custom-card rounded-2xl p-6"><h2 class="font-serif-display text-xl font-bold mb-1">Seus vencimentos</h2><p class="text-[11px] text-[#8B7D95] mb-1">' + (dcData.length ? (urgentes ? urgentes + ' pedem atenção agora.' : 'Nenhum vence hoje nem está vencido.') : 'Nada cadastrado ainda.') + '</p>' + lista + '</div></div>';
     }
-
 
     // ================= Ciclo menstrual: registro simples + estimativas calculadas só com as datas que você marca =================
     const CY_COL = { p: '#D1607A', fol: '#8266C4', ov: '#C6A467', lut: '#7A8CC4' };
@@ -5886,9 +5755,6 @@
     function cyDelPeriod(st) { if (!confirm('Remover a menstruação iniciada em ' + fmtDMY(st) + '?')) return; cyData.periods = cyData.periods.filter(x => x.start !== st); cySave(); renderScreen(); }
     function cyDay() { return cyData.days[cySel] || (cyData.days[cySel] = { flow: 0, sym: [], mood: '' }); }
     function cyClean() { const d = cyData.days[cySel]; if (d && !d.flow && !d.sym.length && !d.mood) delete cyData.days[cySel]; }
-    function cyFlow(n) { const d = cyDay(); d.flow = d.flow === n ? 0 : n; cyClean(); cySave(); renderScreen(); }
-    function cySym(i) { const d = cyDay(), k = CY_SYM[i], j = d.sym.indexOf(k); if (j >= 0) d.sym.splice(j, 1); else d.sym.push(k); cyClean(); cySave(); renderScreen(); }
-    function cyMood(i) { const d = cyDay(), k = CY_MOOD[i]; d.mood = d.mood === k ? '' : k; cyClean(); cySave(); renderScreen(); }
     function cySet() {
       const c = +(document.getElementById('cy-len') || {}).value, pl = +(document.getElementById('cy-plen') || {}).value;
       if (c >= 21 && c <= 45) cyData.set.cycle = c; if (pl >= 2 && pl <= 10) cyData.set.period = pl; cySave(); renderScreen();
@@ -5908,7 +5774,7 @@
         const rot = o.p ? 'menstruação' : o.pp ? 'menstruação prevista' : o.o ? 'ovulação estimada' : o.f ? 'período fértil estimado' : '';
         cells += '<button class="' + cl + '" onclick="cySelect(\'' + iso + '\')" aria-label="' + d + ' de ' + PD_MESES[m - 1].toLowerCase() + (rot ? ', ' + rot : '') + '">' + d + '</button>';
       }
-      const dd = cyData.days[cySel] || { flow: 0, sym: [], mood: '' }, ehHoje = cySel === hoje;
+      const dd = cyDraftGet(), ehHoje = cySel === hoje;
       const temInicio = cyData.periods.some(x => x.start === cySel);
       const chips = (arr, ativo, fn) => arr.map((k, i) => '<button class="cy-chip" aria-pressed="' + ativo(k, i) + '" onclick="' + fn + '(' + i + ')">' + k + '</button>').join('');
       const hist = cyData.periods.slice().sort((a, b) => b.start.localeCompare(a.start)).slice(0, 6).map(x => '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--border-color);font-size:12px"><span>' + fmtDMY(x.start) + (x.end ? ' a ' + fmtDMY(x.end) : ' (sem fim registrado)') + '</span><button onclick="cyDelPeriod(\'' + x.start + '\')" aria-label="Remover" style="background:none;border:0;color:var(--text-muted);cursor:pointer">' + ico('x', 14) + '</button></div>').join('');
@@ -5924,13 +5790,12 @@
         (temInicio ? '' : '<button class="cy-btn" onclick="cyStart()">Menstruação começou neste dia</button>') + '<button class="cy-btn alt" onclick="cyEnd()">Menstruação terminou neste dia</button>' +
         '<p class="cy-note" style="margin:6px 0 4px;font-weight:700">Fluxo</p><div>' + chips(CY_FLOW, (k, i) => (dd.flow || 0) === i && i > 0, 'cyFlow').replace('onclick="cyFlow(0)"', 'onclick="cyFlow(0)" hidden') + '</div>' +
         '<p class="cy-note" style="margin:8px 0 4px;font-weight:700">Sintomas</p><div>' + chips(CY_SYM, k => dd.sym.includes(k), 'cySym') + '</div>' +
-        '<p class="cy-note" style="margin:8px 0 4px;font-weight:700">Humor</p><div>' + chips(CY_MOOD, k => dd.mood === k, 'cyMood') + '</div></div>' +
+        '<p class="cy-note" style="margin:8px 0 4px;font-weight:700">Humor</p><div>' + chips(CY_MOOD, k => dd.mood === k, 'cyMood') + '</div>' + '<button class="cy-btn" style="margin-top:14px" onclick="cySaveDay()">Salvar registro de ' + (ehHoje ? 'hoje' : fmtDMY(cySel)) + '</button><p class="cy-note" role="status" aria-live="polite" style="margin-top:6px">' + esc(cyMsg || (cyData.days[cySel] ? 'Registro salvo neste dia.' : '')) + '</p></div>' +
         '<div class="cy-card"><h2 class="cy-h">Ajustes e histórico</h2><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px">Ciclo padrão <input id="cy-len" class="cy-in" type="number" min="21" max="45" value="' + cyData.set.cycle + '" aria-label="Duração padrão do ciclo em dias"> dias · menstruação <input id="cy-plen" class="cy-in" type="number" min="2" max="10" value="' + cyData.set.period + '" aria-label="Duração padrão da menstruação em dias"> dias <button class="cy-btn" style="margin:0" onclick="cySet()">Salvar</button></div>' +
         '<label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-top:12px"><input type="checkbox"' + (cyData.set.remind ? ' checked' : '') + ' onchange="cyRemind(this.checked)"> Avisar quando a menstruação estiver chegando (até 2 dias antes)</label>' +
         (hist ? '<div style="margin-top:12px">' + hist + '</div>' : '') +
         '<p class="cy-note" style="margin-top:12px">As datas de ovulação e do período fértil são estimativas calculadas com a média dos seus ciclos. Elas não são método contraceptivo nem diagnóstico. Em caso de dúvida, atraso ou dor forte, procure um profissional de saúde. Esta tela não aparece na busca nem em Hoje, para manter o assunto reservado.</p></div>';
     }
-
 
     // ================= Signos & Lua: tudo calculado pela data de nascimento e pelo calendário, sem textos inventados =================
     // [nome, início (mês, dia), elemento, modalidade, regente, palavras-chave tradicionais]
@@ -6201,17 +6066,13 @@
       const totalRef = healthData.meals.length, feitas = k => healthData.meals.filter(m => mealDone(m.id, k)).length;
       const refVals = janela.map(feitas), refCheias = totalRef ? refVals.filter(v => v >= totalRef).length : 0;
       const tiles = [
-        weekTileHtml('droplet', 'text-[#A56ABD]', 'Água', fmtH(soma(agua) / n) + ' copos', 'média por dia, meta em ' + agua.filter(v => v >= wg).length + ' de ' + n, dots(k => dayVal(k, 'water'), wg)),
-        sonoVals.length
-          ? weekTileHtml('moon', 'text-[#A56ABD]', 'Sono', fmtH(soma(sonoVals) / sonoVals.length) + ' h', 'média por noite, meta em ' + sonoVals.filter(v => v >= slg).length + ' de ' + sonoVals.length + ' registradas', dots(k => dayMetric('sleep', k), slg))
-          : weekTileHtml('moon', 'text-[#A56ABD]', 'Sono', '—', 'sem registros nesta semana', dots(k => 0, 1)),
         totalRef
           ? weekTileHtml('check-circle', 'text-[#C6A467]', 'Refeições', fmtH(soma(refVals) / n) + ' de ' + totalRef, 'média por dia, todas em ' + refCheias + ' de ' + n, dots(feitas, totalRef))
           : weekTileHtml('check-circle', 'text-[#C6A467]', 'Refeições', '—', 'nenhuma refeição cadastrada', dots(k => 0, 1))
       ];
       return '<div class="md:col-span-2 custom-card rounded-2xl p-6"><h2 class="font-serif-display text-xl font-bold mb-1">Resumo da semana</h2>' +
         '<p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-4">' + (n < 7 ? 'Baseado em ' + dias(n) + ' de uso, incluindo hoje. ' : 'Últimos 7 dias, incluindo hoje. ') + 'Quadrados dourados são dias na meta.</p>' +
-        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' + tiles.join('') + '</div></div>';
+        '<div class="grid grid-cols-1 gap-3">' + tiles.join('') + '</div></div>';
     }
     // ================= Semana, estado das telas =================
     const WD = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -6306,10 +6167,12 @@
     function skinSave() { setStore('health', healthData); }
     function skinDone(iso, per) { const l = skinData().log[iso]; return l && Array.isArray(l[per]) ? l[per] : []; }
     function skinComplete(iso, per) { const st = skinData()[per]; return st.length > 0 && st.every(x => skinDone(iso, per).includes(x.id)); }
-    function skinAddStep(per) {
+    function skinAddStep(per, feito) {
       const inp = document.getElementById('skin-add-' + per), name = inp ? inp.value.trim().slice(0, 60) : '';
       if (!name) return;
-      const d = skinData(); d[per].push({ id: Date.now() + Math.floor(Math.random() * 1000), name });
+      const d = skinData(), id = Date.now() + Math.floor(Math.random() * 1000);
+      d[per].push({ id, name });
+      if (feito) { const hoje = isoDay(new Date()), l = d.log[hoje] || (d.log[hoje] = {}); l[per] = (Array.isArray(l[per]) ? l[per] : []).concat(id); }
       skinSave(); renderScreen();
     }
     function skinDelStep(per, id) {
@@ -6357,15 +6220,16 @@
       return '<div><div class="flex items-center justify-between mb-1"><h3 class="font-serif-display text-lg font-bold">' + SKIN_PER[per] + '</h3>' +
         '<span class="text-[11px] font-bold ' + (skinComplete(hoje, per) ? 'text-[#3F7C55] dark:text-[#6FBE8C]' : 'text-[#8B7D95]') + '">' + (steps.length ? feitos.filter(i => steps.some(x => x.id === i)).length + ' de ' + steps.length : 'sem etapas') + '</span></div>' +
         (rows || '<p class="text-xs text-[#8B7D95] py-2">Nenhuma etapa ainda. Adicione abaixo, na ordem em que você faz.</p>') +
-        '<div class="flex gap-2 mt-2"><input id="skin-add-' + per + '" maxlength="60" placeholder="Nova etapa" aria-label="Nova etapa da ' + SKIN_PER[per].toLowerCase() + '" onkeydown="if(event.key===\'Enter\')skinAddStep(\'' + per + '\')" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs">' +
-        '<button onclick="skinAddStep(\'' + per + '\')" class="px-3 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-lg">Adicionar</button></div></div>';
+        '<div class="mt-3"><input id="skin-add-' + per + '" maxlength="60" placeholder="O que você fez? (ex.: sérum de vitamina C)" aria-label="O que você fez na ' + SKIN_PER[per].toLowerCase() + '" onkeydown="if(event.key===\'Enter\')skinAddStep(\'' + per + '\',true)" class="w-full px-3 py-2 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs">' +
+        '<div class="flex flex-wrap gap-2 mt-2"><button onclick="skinAddStep(\'' + per + '\',true)" class="px-3 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-lg">Fiz hoje</button>' +
+        '<button onclick="skinAddStep(\'' + per + '\',false)" class="px-3 py-2 border border-[#A56ABD] text-[#A56ABD] font-bold text-xs rounded-lg">Só guardar na lista</button></div></div></div>';
     }
     function skinCardHtml() {
       const d = skinData(), hoje = isoDay(new Date()), keys = weekKeys(0), r = d.remind;
       const semana = per => d[per].length ? keys.filter(k => skinComplete(k, per)).length + '/7' : '—';
       return '<div class="md:col-span-2 custom-card rounded-2xl p-6" id="skin-card">' +
         '<h2 class="font-serif-display text-xl font-bold mb-1">Rotina de Skincare</h2>' +
-        '<p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-4">Monte sua rotina uma vez e marque o que fez no dia. O STE só organiza: não recomenda produtos nem tratamentos.</p>' +
+        '<p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-4">Escreva o que fez e toque em “Fiz hoje”. A etapa fica na lista para os próximos dias, e o círculo marca ou desmarca o dia. O STE só organiza: não recomenda produtos nem tratamentos.</p>' +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">' + skinColHtml('am', hoje) + skinColHtml('pm', hoje) + '</div>' +
         '<p class="text-[11px] text-[#8B7D95] dark:text-[#C1B1CB] mt-4">Rotina completa nesta semana · manhã ' + semana('am') + ' · noite ' + semana('pm') + '</p>' +
         '<label class="flex items-center gap-2 mt-4 text-xs font-bold"><input type="checkbox"' + (r.on ? ' checked' : '') + ' onchange="skinSetRemind(this.checked)"> Lembrar da rotina</label>' +
@@ -6857,7 +6721,6 @@
     }
     function parcelas1(n) { return n > 1 ? 'parcela' : 'compra'; }
 
-
     // ---- Salmo do dia: 1 por dia, sem repetir até passarem os 150 ----
     const PSALM_THEMES = ["Feliz quem se deleita na Palavra de Deus e medita nela dia e noite.", "O Rei escolhido por Deus reina, mesmo quando as nações se levantam contra ele.", "Confiança em Deus diante de quem ameaça: dormir em paz porque ele sustenta.", "Deus dá alegria e segurança; é possível deitar e dormir em paz.", "Oração da manhã: pedir direção e proteção ao Deus que ouve.", "Clamor por misericórdia no meio da aflição e do cansaço.", "Deus é o juiz justo que defende quem é inocente.", "A grandeza de Deus no céu estrelado e o valor que ele dá ao ser humano.", "Louvor ao Deus justo, refúgio de quem é oprimido.", "Deus vê o oprimido, mesmo quando parece distante; ele não esquece o necessitado.", "No Senhor me refugio: ele vê o justo e é firme como um trono no céu.", "Deus guarda o pobre, e as suas palavras são puras e confiáveis.", "De “até quando?” a “confio no teu amor”: da queixa ao canto.", "A insensatez de viver como se Deus não existisse.", "Quem pode estar na presença de Deus? Quem vive com integridade e verdade.", "Deus é a minha herança e a minha alegria; em sua presença há plenitude.", "Oração de quem pede a Deus que o guarde como a menina dos olhos.", "Deus é minha rocha, fortaleza e libertador; canto de gratidão por ter sido salvo.", "Os céus e a Palavra de Deus anunciam a sua glória.", "Oração pelo êxito e pela proteção de quem lidera.", "Ação de graças pela vitória e pela bênção que vêm de Deus.", "Do sentir-se abandonado ao louvor: Deus ouve o aflito.", "O Senhor é o meu pastor: nada me faltará.", "Deus é o Rei da glória: quem pode subir ao seu monte? Quem tem mãos e coração puros.", "Ensina-me os teus caminhos; em ti espero o dia inteiro.", "Andar em integridade e amar a casa de Deus.", "O Senhor é a minha luz e a minha salvação: de quem terei medo?", "Clamor por ajuda e louvor, porque Deus ouve e é a força do seu povo.", "A voz poderosa do Senhor sobre as águas e as tempestades; ele dá paz ao seu povo.", "Do choro à dança: Deus me levantou e transformou o meu lamento.", "Nas tuas mãos entrego o meu espírito; Deus é rocha e refúgio.", "A alegria do perdão: feliz aquele cujo erro foi coberto.", "Cantai ao Senhor: sua Palavra é reta, e ele cria e cuida de tudo.", "Provai e vede que o Senhor é bom: ele livra os aflitos e está perto dos quebrantados.", "Clamor pedindo defesa contra quem acusa sem motivo; louvor pela salvação.", "O amor fiel de Deus alcança os céus; nele está a fonte da vida.", "Não te irrites nem te impacientes: confia no Senhor, entrega o teu caminho e descansa.", "Arrependimento e súplica de quem sofre as consequências dos próprios erros.", "A vida é breve; a minha esperança está em Deus.", "Esperei no Senhor e ele me tirou do poço; agora tenho um cântico novo.", "Feliz quem se lembra dos fracos; Deus sustenta quem está doente.", "Sede de Deus: como a corça anseia por águas, assim a minha alma por ti.", "Envia a tua luz e a tua verdade; por que te abates, ó minha alma? Espera em Deus.", "Lembrar o que Deus fez no passado e clamar por ele em tempo de derrota.", "Cântico de festa para o rei e sua noiva.", "Deus é refúgio e força, socorro bem presente: aquietai-vos e sabei que ele é Deus.", "Aplaudi e cantai: Deus é o grande Rei sobre toda a terra.", "A grandeza de Deus na sua cidade e a segurança de quem está sob o seu cuidado.", "A riqueza não compra a vida; só Deus resgata a alma.", "O culto verdadeiro: gratidão e obediência, mais do que sacrifícios.", "Oração de arrependimento: cria em mim um coração puro e renova o meu espírito.", "Confiança no amor de Deus, que permanece, diante da maldade e do engano.", "Outra versão do Salmo 14: a insensatez de negar a Deus e a esperança de salvação.", "Deus é o meu auxílio; ele sustenta a minha vida diante de quem me ameaça.", "Entrega a Deus o teu fardo, e ele te sustentará.", "Em Deus confio e não temo: o que pode me fazer o homem?", "Refúgio à sombra das asas de Deus até passar a tempestade.", "Deus é o juiz que não deixa passar a injustiça dos poderosos.", "Deus é a minha fortaleza e o meu refúgio no dia da angústia.", "Pedido de socorro depois de uma derrota: com Deus teremos vitória.", "Leva-me para a rocha que é mais alta do que eu.", "Só em Deus a minha alma descansa; dele vem a minha esperança.", "Sede e saudade de Deus no deserto: o teu amor vale mais do que a vida.", "Deus protege quem ora dos planos dos maus, e os justos se alegram nele.", "Louvor a Deus por perdoar, por responder e por cuidar da terra com chuva e colheita.", "Vinde e vede as obras de Deus: ele nos provou e nos trouxe a um lugar de abundância.", "Bênção sobre o povo para que todas as nações louvem a Deus.", "Deus se levanta: pai dos órfãos, defensor das viúvas e quem dá lar aos sozinhos.", "Clamor de quem sente estar afundando em águas profundas, mas ainda espera em Deus.", "Pedido urgente: Deus, apressa-te em me socorrer.", "Deus, minha esperança desde a juventude e companhia até a velhice.", "Oração por um governante justo e por um reino de paz.", "Perto de Deus está o meu bem: Deus é a minha porção para sempre.", "Súplica pelo santuário destruído: lembra-te, Senhor, da tua aliança.", "Deus é o juiz que abaixa e exalta; por isso, canto a ele.", "Deus é conhecido e temido em Sião; ele vence o poder dos que resistem.", "Da angústia à lembrança das obras de Deus no passado: o teu caminho é santo.", "Ensinar às próximas gerações as obras e a fidelidade de Deus.", "Lamento por Jerusalém e súplica por perdão para a glória do nome de Deus.", "Restaura-nos, ó Deus: que o teu rosto brilhe sobre nós.", "Chamado a ouvir a voz de Deus e a celebrar a sua bondade.", "Deus julga os poderosos e defende o fraco e o órfão.", "Oração contra os que conspiram contra o povo de Deus.", "Quão amável é a tua morada: feliz quem habita na casa de Deus.", "Restaura-nos: o amor e a verdade se encontram, a justiça e a paz se beijam.", "Ensina-me o teu caminho; tu és bom, perdoador e grande em amor.", "Sião, a cidade que Deus ama, onde todos os povos encontram lar.", "Oração no escuro, sem resposta visível, mas ainda dirigida a Deus.", "A fidelidade eterna de Deus e a aliança que ele fez com Davi.", "Ensina-nos a contar os nossos dias; Deus, tu és o nosso refúgio.", "Habitar à sombra do Todo-Poderoso: proteção e livramento em quem confia.", "Cântico para o dia de descanso: é bom render graças ao Senhor.", "O Senhor reina, mais forte do que a fúria do mar.", "Deus, o justo juiz; nas minhas muitas preocupações, os seus consolos me alegram.", "Vinde, adoremos e nos prostremos; não endureçais o coração hoje.", "Cantai ao Senhor um cântico novo: sua glória chega a todas as nações.", "O Senhor reina: alegre-se a terra e as ilhas distantes.", "Cântico novo pelas maravilhas e pela vitória que Deus deu.", "O Senhor é santo e reina; ele respondia a quem o invocava.", "Servi ao Senhor com alegria: ele nos fez e somos o seu povo.", "Compromisso de andar com integridade de coração em casa e no trabalho.", "Oração de quem está aflito; Deus permanece para sempre.", "Bendize, ó minha alma, ao Senhor, e não esqueças nenhum dos seus benefícios.", "Louvor ao Criador e à sua provisão para toda a criação.", "Recordar as maravilhas de Deus e a fidelidade à sua aliança.", "Confissão dos erros do povo e louvor à misericórdia que dura para sempre.", "Que os remidos do Senhor o digam: ele livra dos apertos e satisfaz a alma sedenta.", "Coração firme para cantar e confiar na vitória que vem de Deus.", "Clamor de quem é acusado: Deus está ao lado do necessitado.", "O Rei que reina ao lado de Deus, sacerdote para sempre.", "Grandes são as obras do Senhor; o temor do Senhor é o princípio da sabedoria.", "Feliz o que teme o Senhor: sua lembrança permanece e seu coração está firme.", "Louvai o nome do Senhor, que levanta o pobre do pó.", "A terra treme diante de Deus: lembrança da libertação do Egito.", "Não a nós, Senhor, mas ao teu nome seja dada a glória.", "Amo o Senhor porque ouviu a minha voz; que darei a ele por todo o bem que me fez?", "O mais curto dos salmos: louvai ao Senhor, todas as nações.", "Dai graças ao Senhor, porque é bom: a pedra rejeitada tornou-se a principal.", "A Palavra de Deus como caminho e luz; o maior dos salmos.", "Aflição longe de casa: clamor por paz num lugar de conflito.", "O meu socorro vem do Senhor, que guarda o teu sair e o teu entrar.", "Alegria de subir à casa do Senhor e oração pela paz de Jerusalém.", "Os olhos fixos no Senhor, à espera da sua misericórdia.", "Se o Senhor não estivesse do nosso lado: o nosso socorro está no nome dele.", "Quem confia no Senhor é firme como o monte Sião.", "Quando Deus restaurou: quem semeia com lágrimas colherá com cantos de alegria.", "Se o Senhor não edificar a casa, em vão trabalham os que a constroem.", "Bênção sobre quem teme o Senhor e sobre a sua família.", "Muito me angustiaram desde a juventude, mas o Senhor me livrou.", "Do profundo clamo a ti: em Deus há perdão e esperança.", "Alma tranquila como criança satisfeita no colo da mãe.", "A promessa de Deus a Davi e o desejo de encontrar um lugar para o Senhor.", "Quão bom e agradável é os irmãos viverem em união.", "Bendizei ao Senhor, vós que servis na sua casa durante a noite.", "Louvor ao Deus verdadeiro, que é maior do que os ídolos.", "Porque o seu amor dura para sempre: um refrão de gratidão por tudo o que Deus fez.", "Lamento no exílio, junto aos rios da Babilônia: a saudade de casa.", "Dou-te graças de todo o coração: o Senhor completará o que começou em mim.", "Senhor, tu me sondas e me conheces; fui formado de modo maravilhoso.", "Livra-me da violência; Deus defende a causa do aflito.", "Que a minha oração suba como incenso; guarda a minha boca.", "Clamor de quem está sozinho: tu és o meu refúgio.", "Ensina-me a fazer a tua vontade; que o teu bom Espírito me guie por terra plana.", "Deus treina as minhas mãos; bênção sobre o povo cujo Deus é o Senhor.", "Louvor à grandeza e à bondade de Deus, de geração em geração.", "Não confies em príncipes: louva ao Senhor enquanto viveres.", "Deus cura os quebrantados de coração e chama pelo nome cada estrela.", "Todo o universo, do céu à terra, louva ao Senhor.", "Cântico novo: o Senhor se agrada do seu povo e o coroa de salvação.", "Tudo o que respira louve ao Senhor!"];
     function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -7014,6 +6877,7 @@
       dcReminders(now).forEach(x => out.push(x));
       cyReminders(now).forEach(x => out.push(x));
       cpReminders(now).forEach(x => out.push(x));
+      habitReminders(now).forEach(x => out.push(x));
       return out;
     }
     function remTick() {
@@ -7424,7 +7288,7 @@
     });
 
     // ---- Navegação ----
-    const DX_TABOF = { hoje: 'hoje', cabelo: 'saude', saude: 'saude', academia: 'saude', ciclo: 'saude', descarrega: 'saude', agenda: 'agenda', tarefas: 'agenda', habitos: 'agenda', ponto: 'agenda', revisao: 'agenda', financas: 'financas' };
+    const DX_TABOF = { hoje: 'hoje', cabelo: 'saude', saude: 'saude', academia: 'saude', ciclo: 'saude', agenda: 'agenda', tarefas: 'agenda', habitos: 'agenda', ponto: 'agenda', revisao: 'agenda', financas: 'financas' };
     function dxTab(screen) { return DX_TABOF[screen] || 'mais'; }
     function renderNav() {
       const c = document.getElementById('nav-links-container');
@@ -7463,6 +7327,7 @@
       if (screenId === 'cabelo') { screenId = 'saude'; section = 'Cronograma Capilar'; saudeTab = 'corpo'; }
       if (screenId === 'saude') { if (section && SAUDE_SEC[section]) saudeTab = SAUDE_SEC[section]; else if (currentScreen !== 'saude') saudeTab = 'resumo'; }
       if (screenId === 'academia' && currentScreen !== 'academia') academiaTab = 'hoje';
+      if (screenId === 'agenda' && currentScreen !== 'agenda') agendaMonth = '';
       if (screenId === 'financas' && currentScreen !== 'financas') finTab = 'mes';
       if (screenId === 'habitos' && currentScreen !== 'habitos') habTab = 'habitos';
       if (screenId === 'estudos' && currentScreen !== 'estudos') eduTab = 'estudo';
@@ -7472,8 +7337,8 @@
       renderScreen();
       if (section) dxScrollTo(section); else window.scrollTo({ top: 0, behavior: steScroll() });
     }
-    const DX_SUB = [['agenda', 'tarefas', 'habitos', 'ponto', 'revisao'], ['saude', 'academia', 'ciclo', 'descarrega'], ['sonhos', 'viagens', 'pessoas', 'documentos', 'signos'], ['estudos', 'conteudo']];
-    const DX_SHORT = { agenda: 'Agenda', tarefas: 'Tarefas', habitos: 'Hábitos', ponto: 'Ponto', revisao: 'Revisão', saude: 'Saúde', academia: 'Academia', ciclo: 'Ciclo', descarrega: 'Descarrega a Cabeça', sonhos: 'Sonhos & Fé', viagens: 'Viagens', pessoas: 'Pessoas', documentos: 'Documentos', signos: 'Signos & Lua', estudos: 'Estudos', conteudo: 'Conteúdo' };
+    const DX_SUB = [['agenda', 'tarefas', 'habitos', 'ponto', 'revisao'], ['saude', 'academia', 'ciclo'], ['sonhos', 'viagens', 'pessoas', 'documentos', 'signos'], ['estudos', 'conteudo']];
+    const DX_SHORT = { agenda: 'Agenda', tarefas: 'Tarefas', habitos: 'Hábitos', ponto: 'Ponto', revisao: 'Revisão', saude: 'Saúde', academia: 'Academia', ciclo: 'Ciclo', sonhos: 'Sonhos & Fé', viagens: 'Viagens', pessoas: 'Pessoas', documentos: 'Documentos', signos: 'Signos & Lua', estudos: 'Estudos', conteudo: 'Conteúdo' };
     function dxSubnavHtml(id) {
       const g = DX_SUB.find(a => a.indexOf(id) >= 0);
       if (!g) return '';
@@ -7484,7 +7349,7 @@
       rolloverDay();
       syncHabits();
       if (currentScreen !== 'sonhos' && vaultKey && !vaultDirty()) vaultReset();
-      const R = { hoje: renderHoje, tarefas: renderTarefas, agenda: renderAgenda, habitos: renderHabitos, saude: renderSaude, academia: renderAcademia, financas: renderFinancas, estudos: renderEstudos, sonhos: renderSonhos, ponto: renderPonto, pessoas: renderPessoas, revisao: renderRevisao, documentos: renderDocumentos, ciclo: renderCiclo, signos: renderSignos, backup: renderBackup, viagens: renderViagens, mais: renderMais, descarrega: renderDescarrega, conteudo: renderConteudo };
+      const R = { hoje: renderHoje, tarefas: renderTarefas, agenda: renderAgenda, habitos: renderHabitos, saude: renderSaude, academia: renderAcademia, financas: renderFinancas, estudos: renderEstudos, sonhos: renderSonhos, ponto: renderPonto, pessoas: renderPessoas, revisao: renderRevisao, documentos: renderDocumentos, ciclo: renderCiclo, signos: renderSignos, backup: renderBackup, viagens: renderViagens, mais: renderMais, conteudo: renderConteudo };
       const fn = R[currentScreen];
       if (fn) fn(container);
       const sub = dxSubnavHtml(currentScreen);
@@ -7503,10 +7368,9 @@
     const DX_QUOTES = ['Pequenos hábitos, repetidos com carinho, mudam uma vida inteira.', 'Cuidar de você também é ser produtiva.', 'Um passo de cada vez ainda é caminho.', 'Constância vale mais do que perfeição.', 'Você não precisa fazer tudo hoje, só o próximo passo.', 'O que você faz com regularidade te constrói em silêncio.', 'Descansar também faz parte do plano.', 'Seu ritmo é válido. Siga com gentileza.', 'Grandes sonhos cabem em tarefas pequenas.', 'Hoje é um bom dia para recomeçar do seu jeito.', 'Gratidão abre espaço; foco preenche.', 'Respire. Você está construindo algo bonito.'];
     const DX_TIPS = [
       ['Reserve um momento só seu hoje', 'Pode ser um treino, uma série, um banho relaxante ou apenas um tempo longe do celular. Você merece se priorizar!'],
-      ['Água por perto', 'Deixe um copo ou garrafa à vista na mesa. Fica muito mais fácil bater a meta do dia.'],
       ['Alongue por 5 minutos', 'Ombros, pescoço e costas agradecem uma pausa curta entre uma tarefa e outra.'],
       ['Três linhas de gratidão', 'Escreva três coisas boas de hoje. Leva um minuto e muda o tom do fim do dia.'],
-      ['Esvazie a cabeça', 'Se algo está rodando na sua mente, escreva em Descarrega a Cabeça e depois escolha só o próximo passo.'],
+      ['Esvazie a cabeça', 'Se algo está rodando na sua mente, anote numa tarefa ou na agenda e escolha só o próximo passo.'],
       ['Luz natural pela manhã', 'Alguns minutos perto de uma janela ajudam a marcar o começo do dia.'],
       ['Prepare o amanhã', 'Antes de dormir, escolha as três tarefas mais importantes de amanhã. A manhã começa mais leve.'],
       ['Caminhada curta', 'Dez minutos andando já contam. Que tal depois do almoço?'],
@@ -7539,29 +7403,27 @@
     const DX_MOODS = [[1, 'Mal'], [2, 'Cansada'], [3, 'Normal'], [4, 'Bem'], [5, 'Animada']];
 
     function dxHealthToday() {
-      const hoje = isoDay(new Date()), wg = waterGoal(), w = counters.water || 0, sg = stepsGoal(), st = counters.steps || 0;
-      let kcal = 0, feitas = 0;
-      listOf('meals').forEach(m => { if (mealDone(m.id, hoje)) { feitas++; kcal += (mealEntry(m, todayIdx()).k || 0); } });
-      const kg = parseInt(healthData.kcalGoal, 10) || 0, parts = [];
-      parts.push({ n: 'água', f: Math.min(1, w / wg) });
-      parts.push({ n: 'passos', f: Math.min(1, st / sg) });
-      if (habits.length) parts.push({ n: 'hábitos', f: habits.filter(h => h.done).length / habits.length });
-      const plano = wkData.workouts.length ? wkById(wkPlan()[todayIdx()]) : null;
-      if (plano) parts.push({ n: 'treino', f: wkDoneOn(hoje).indexOf(plano.id) >= 0 ? 1 : 0 });
-      const pct = Math.round(parts.reduce((a, p) => a + p.f, 0) / parts.length * 100);
-      return { w, wg, st, sg, kcal, kg, feitas, pct, parts };
+      const hoje = isoDay(new Date());
+      let kcal = 0;
+      listOf('meals').forEach(m => { if (mealDone(m.id, hoje)) kcal += (mealEntry(m, todayIdx()).k || 0); });
+      const kg = parseInt(healthData.kcalGoal, 10) || 0, parts = [], hf = habits.filter(h => h.done).length;
+      if (habits.length) parts.push({ n: 'hábitos', f: hf / habits.length });
+      const plano = wkData.workouts.length ? wkById(wkPlan()[todayIdx()]) : null, feito = plano ? wkDoneOn(hoje).indexOf(plano.id) >= 0 : false;
+      if (plano) parts.push({ n: 'treino', f: feito ? 1 : 0 });
+      const pct = parts.length ? Math.round(parts.reduce((a, p) => a + p.f, 0) / parts.length * 100) : null;
+      return { kcal, kg, pct, parts, hf, hn: habits.length, plano, feito };
     }
     function dxMetric(icon, label, big, sub, frac, gold, extra) {
       return '<div class="dx-metric"><div><span><span style="color:' + (gold ? 'var(--gold)' : 'var(--primary)') + '">' + ico(icon, 15) + '</span>' + label + '</span>' + (extra || '') + '</div><strong>' + big + (sub ? ' <small>' + sub + '</small>' : '') + '</strong>' + (frac == null ? '' : '<div class="dx-bar' + (gold ? ' gold' : '') + '"><b style="width:' + Math.round(Math.min(1, Math.max(0, frac)) * 100) + '%"></b></div>') + '</div>';
     }
     function dxHealthHtml(semBotao) {
-      const h = dxHealthToday(), r = 52, C = 2 * Math.PI * r, off = C * (1 - h.pct / 100);
-      const tone = h.pct >= 70 ? '' : h.pct >= 30 ? ' mid' : ' low', txt = h.pct >= 70 ? 'Em dia' : h.pct >= 30 ? 'A caminho' : 'Começando o dia';
+      const h = dxHealthToday(), r = 52, C = 2 * Math.PI * r, p = h.pct == null ? 0 : h.pct, off = C * (1 - p / 100);
+      const tone = p >= 70 ? '' : p >= 30 ? ' mid' : ' low', txt = h.pct == null ? 'Sem metas hoje' : p >= 70 ? 'Em dia' : p >= 30 ? 'A caminho' : 'Começando o dia';
       const cal = h.kg || h.kcal ? dxMetric('flame', 'Calorias consumidas', fmtPassos(Math.round(h.kcal)), h.kg ? '/ ' + fmtPassos(h.kg) + ' kcal' : 'kcal', h.kg ? h.kcal / h.kg : null, true) : dxMetric('flame', 'Calorias consumidas', 'Sem registro', 'marque as refeições feitas', null, true);
-      return '<section class="dx-card" id="dx-saude"><div class="dx-head"><h2>Minha saúde hoje</h2><span class="dx-pill' + tone + '">' + txt + '</span></div><div class="dx-health"><div><div class="dx-ring"><svg viewBox="0 0 128 128"><defs><linearGradient id="dxrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5BA07B"/><stop offset="1" stop-color="#8266C4"/></linearGradient></defs><circle cx="64" cy="64" r="' + r + '" fill="none" stroke="var(--ste-soft)" stroke-width="12"/><circle cx="64" cy="64" r="' + r + '" fill="none" stroke="url(#dxrg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><div class="pct">' + h.pct + '%</div></div><p class="dx-ringcap">das metas de hoje<br>(' + h.parts.map(p => p.n).join(', ') + ')</p></div><div>' +
-        cal + dxMetric('droplet', 'Água ingerida', h.w, '/ ' + h.wg + ' copos', h.w / h.wg, false, '<button type="button" class="dx-mini" onclick="addWater()" aria-label="Adicionar um copo de água">+1 copo</button>') +
-        dxMetric('footprints', 'Passos do dia', fmtPassos(h.st), '/ ' + fmtPassos(h.sg), h.st / h.sg, false, '<button type="button" class="dx-mini" onclick="addSteps(500)" aria-label="Adicionar 500 passos">+500</button>') +
-        '</div></div>' + (semBotao ? '' : '<button type="button" class="dx-btnwide" onclick="navigate(\'saude\')">Ver detalhes da saúde ' + ico('arrow-right', 15) + '</button>') + '</section>';
+      const hab = h.hn ? dxMetric('target', 'Hábitos de hoje', h.hf, '/ ' + h.hn + ' feitos', h.hf / h.hn, false) : dxMetric('target', 'Hábitos de hoje', 'Nenhum', 'cadastre em Hábitos', null, false);
+      const trn = dxMetric('dumbbell', 'Treino de hoje', h.plano ? esc(h.plano.name) : 'Descanso', h.plano ? (h.feito ? 'feito' : 'planejado') : 'nada planejado', h.plano ? (h.feito ? 1 : 0) : null, true);
+      return '<section class="dx-card" id="dx-saude"><div class="dx-head"><h2>Minha saúde hoje</h2><span class="dx-pill' + tone + '">' + txt + '</span></div><div class="dx-health"><div><div class="dx-ring"><svg viewBox="0 0 128 128"><defs><linearGradient id="dxrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5BA07B"/><stop offset="1" stop-color="#8266C4"/></linearGradient></defs><circle cx="64" cy="64" r="' + r + '" fill="none" stroke="var(--ste-soft)" stroke-width="12"/><circle cx="64" cy="64" r="' + r + '" fill="none" stroke="url(#dxrg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><div class="pct">' + (h.pct == null ? '—' : h.pct + '%') + '</div></div><p class="dx-ringcap">' + (h.pct == null ? 'cadastre hábitos ou um treino<br>para ver seu progresso' : 'das metas de hoje<br>(' + h.parts.map(x => x.n).join(', ') + ')') + '</p></div><div>' + cal + hab + trn + '</div></div>' +
+        (semBotao ? '' : '<button type="button" class="dx-btnwide" onclick="navigate(\'saude\')">Ver detalhes da saúde ' + ico('arrow-right', 15) + '</button>') + '</section>';
     }
     function dxGoalRow(icon, titulo, sub, right, ok) {
       return '<div class="dx-goal"><span class="dx-gico">' + ico(icon, 24) + '</span><div><b>' + titulo + '</b><small>' + sub + '</small></div><div class="dx-gright">' + (ok ? '<span class="dx-ok">' + ico('check', 14, '', 3) + '</span>' : right) + '</div></div>';
@@ -7579,8 +7441,6 @@
       const fq = Number(wkData.freqGoal) || 0, feitos = weekKeys(0).filter(k => wkDoneOn(k).length > 0).length;
       if (fq > 0) rows.push(dxGoalRow('dumbbell', 'Treinar ' + fq + 'x por semana', 'Dias com treino nesta semana' + dxBarSmall(feitos / fq), feitos + ' / ' + fq, feitos >= fq));
       else rows.push(dxGoalRow('dumbbell', 'Treinos da semana', feitos + (feitos === 1 ? ' dia' : ' dias') + ' com treino · sem meta definida', '<button type="button" class="dx-link" onclick="navigate(\'academia\')">Definir</button>', false));
-      const wg = waterGoal(), w = counters.water || 0;
-      rows.push(dxGoalRow('droplet', 'Beber ' + wg + ' copos de água', 'Hoje' + dxBarSmall(w / wg), w + ' / ' + wg, w >= wg));
       if (habits.length) { const hf = habits.filter(h => h.done).length; rows.push(dxGoalRow('target', 'Hábitos de hoje', 'Marque no Hábitos & Contadores' + dxBarSmall(hf / habits.length), hf + ' / ' + habits.length, hf === habits.length)); }
       return '<section class="dx-card" id="dx-metas"><div class="dx-head"><h2>Suas metas</h2><button type="button" class="dx-link" onclick="navigate(\'habitos\')">Ver todas ' + ico('arrow-right', 13) + '</button></div>' + rows.join('') + '</section>';
     }
@@ -7603,7 +7463,7 @@
       return '<section class="dx-card"><div class="dx-head"><div><h2>Bem-estar mental</h2><p class="dx-muted">Como você está se sentindo hoje?</p></div></div><div class="dx-moods" role="group" aria-label="Humor de hoje">' + faces + '</div>' +
         '<div class="dx-dots" role="img" aria-label="Humor dos últimos 7 dias">' + dots + '<span class="dx-muted" style="margin-left:8px">' + (ok.length ? 'média ' + fmtH(ok.reduce((a, b) => a + b, 0) / ok.length) + ' em 7 dias' : 'sem registros nos últimos 7 dias') + '</span></div>' +
         (chips.length ? '<div class="dx-chips">' + chips.join('') + '</div>' : '') +
-        '<button type="button" class="dx-btnwide" onclick="navigate(\'descarrega\')">' + ico('brain', 18) + ' Descarrega a Cabeça</button></section>';
+        '</section>';
     }
     function dxUpcoming() {
       const out = [], base = new Date(), hoje = isoDay(base);
@@ -7623,12 +7483,13 @@
       return '<section class="dx-card dx-span2" aria-label="Acesso rápido"><div class="dx-head"><h2>Acesso rápido</h2><button type="button" class="dx-link" onclick="navigate(\'mais\')">Ver todos ' + ico('arrow-right', 13) + '</button></div><div class="dx-quick">' + q.map(x => '<button type="button" class="dx-q" onclick="' + x[2] + '"><i>' + ico(x[0], 28) + '</i><span>' + x[1] + '</span></button>').join('') + '</div></section>';
     }
     function dxTasksHtml() {
-      const done = tasks.filter(t => t.done).length, pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
-      const rows = tasks.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)).slice(0, 8).map(t => {
+      const pend = tasks.filter(t => !t.done), peso = { 'Urgente': 0, 'Importante': 1 };
+      const rows = pend.slice().sort((a, b) => (peso[a.priority] ?? 2) - (peso[b.priority] ?? 2)).slice(0, 8).map(t => {
         const tone = t.priority === 'Urgente' ? 'background:#FBE9E8;color:#B3413F' : t.priority === 'Importante' ? 'background:rgba(198,164,103,.22);color:#8C6D36' : 'background:var(--ste-soft);color:var(--primary-deep)';
-        return '<div onclick="toggleTask(' + t.id + ')" class="dx-row" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleTask(' + t.id + ')}"><span class="ic" style="border-radius:50%;' + (t.done ? 'background:var(--primary);color:#fff' : '') + '">' + (t.done ? ico('check', 16, '', 2.8) : '') + '</span><span class="tx"><b style="' + (t.done ? 'text-decoration:line-through;color:var(--text-muted)' : '') + '">' + esc(t.title) + '</b></span><span class="dx-badge" style="' + tone + '">' + esc(t.priority) + '</span></div>';
+        return '<div onclick="toggleTask(' + t.id + ')" class="dx-row" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleTask(' + t.id + ')}"><span class="ic" style="border-radius:50%"></span><span class="tx"><b>' + esc(t.title) + '</b></span><span class="dx-badge" style="' + tone + '">' + esc(t.priority) + '</span></div>';
       }).join('');
-      return '<section class="dx-card dx-span2"><div class="dx-head"><div><h2>Tarefas prioritárias</h2><p class="dx-muted">' + (tasks.length ? done + ' de ' + tasks.length + ' concluídas' : 'Nenhuma tarefa cadastrada') + '</p></div><button type="button" class="dx-link" onclick="navigate(\'tarefas\')">Ver todas ' + ico('arrow-right', 13) + '</button></div>' + (tasks.length ? '<div class="dx-bar" style="margin-bottom:6px"><b style="width:' + pct + '%"></b></div>' : '') + (rows || '<p class="dx-empty">Use o botão + para criar sua primeira tarefa.</p>') + '</section>';
+      const vazio = !tasks.length ? 'Use o botão + para criar sua primeira tarefa.' : 'Tudo concluído por enquanto. As tarefas feitas ficam em Tarefas.';
+      return '<section class="dx-card dx-span2"><div class="dx-head"><div><h2>Tarefas prioritárias</h2><p class="dx-muted">' + (pend.length ? pend.length + (pend.length === 1 ? ' pendente' : ' pendentes') : 'Nenhuma pendente') + '</p></div><button type="button" class="dx-link" onclick="navigate(\'tarefas\')">Ver todas ' + ico('arrow-right', 13) + '</button></div>' + (rows || '<p class="dx-empty">' + vazio + '</p>') + '</section>';
     }
     function renderHoje(container) {
       const primKey = hojePrimary(new Date());
@@ -7636,98 +7497,14 @@
       const now = new Date(), doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
       const psalm = '<div onclick="showDailyPopup()" class="ste-psalm-card custom-card rounded-2xl p-5 border-l-4 border-[#C6A467]"><p class="text-xs uppercase font-bold tracking-wider text-[#C6A467] mb-1">' + ico('bible', 14, 'mr-1.5') + 'Salmo do Dia · Salmo ' + (dailyState && dailyState.psalm ? dailyState.psalm : '') + '</p><p class="font-serif-display text-base md:text-lg italic">' + (dailyState && dailyState.psalm ? esc(PSALM_THEMES[dailyState.psalm - 1]) : '') + '</p><p class="text-[11px] text-[#8B7D95] mt-2">Toque para abrir · ler o salmo completo</p></div>';
       container.innerHTML =
-        '<section class="dx-hero"><div class="dx-herotxt"><p class="dx-date">' + now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><h1>Olá, Stephanie! ' + ico('heart', 26) + '</h1><p class="dx-ask">Que tal cuidar de você hoje?</p><blockquote>“' + esc(DX_QUOTES[doy % DX_QUOTES.length]) + '”</blockquote>' + cgChipsHtml() + '</div>' + dxHeroArt() + '</section>' +
-        '<div class="dx-grid">' + dxQuickHtml() + dxHealthHtml() + dxGoalsHtml() + dxCalendarHtml() + dxMoodHtml() + dxTipHtml() + dxUpcomingHtml() +
+        '<section class="dx-hero"><div class="dx-herotxt"><p class="dx-date">' + now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><h1>Olá, Stephanie! ' + ico('heart', 26) + '</h1><p class="dx-ask">Que tal cuidar de você hoje?</p><blockquote>“' + esc(DX_QUOTES[doy % DX_QUOTES.length]) + '”</blockquote>' + cgChipsHtml() + '</div></section>' +
+        '<div class="dx-grid">' + dxQuickHtml() + '<div class="dx-span2">' + ptHojeHtml() + '</div>' + dxHealthHtml() + dxGoalsHtml() + dxCalendarHtml() + dxMoodHtml() + dxTipHtml() + dxUpcomingHtml() +
         '<div class="dx-span2">' + hojeAttentionHtml() + '</div>' +
-        (hojePrincipalHtml(primKey) ? '<div class="dx-span2">' + hojePrincipalHtml(primKey) + '</div>' : '') +
-        (primKey === 'ponto' ? '' : '<div>' + ptHojeHtml() + '</div>') + (primKey === 'treino' ? '' : '<div>' + hojeTreinoHtml() + '</div>') +
+        (primKey !== 'ponto' && hojePrincipalHtml(primKey) ? '<div class="dx-span2">' + hojePrincipalHtml(primKey) + '</div>' : '') +
+        (primKey === 'treino' ? '' : '<div>' + hojeTreinoHtml() + '</div>') +
         (hojeExtrasHtml() ? '<div class="dx-span2">' + hojeExtrasHtml() + '</div>' : '') +
         dxTasksHtml() + '<div class="dx-span2">' + psalm + '</div></div>';
     }
-
-    // ================= Descarrega a Cabeça: pensamentos, preocupações e sentimentos (só neste aparelho) =================
-    let dgData = getStore('descarrega', null);
-    if (!dgData || typeof dgData !== 'object' || !Array.isArray(dgData.items)) dgData = { items: [] };
-    let dgTab = 'pensamento', dgEditId = null, dgFilter = 'todas', dgQuery = '', dgMsg = '';
-    let dgDraft = { text: '', emotion: '', intensity: 0, control: '', step: '' };
-    const DG_KINDS = { pensamento: 'Pensamentos', preocupacao: 'Preocupações', sentimento: 'Sentimentos' };
-    const DG_EMOTIONS = ['Calma', 'Grata', 'Animada', 'Ansiosa', 'Cansada', 'Triste', 'Irritada', 'Sobrecarregada', 'Insegura', 'Saudade'];
-    function dgSave() { if (!setStoreChecked('descarrega', dgData)) { dgMsg = 'Não foi possível salvar: o armazenamento do aparelho está cheio.'; return false; } return true; }
-    function dgSetTab(k) { dgTab = k; dgEditId = null; dgFilter = 'todas'; dgMsg = ''; dgDraft = { text: dgDraft.text, emotion: '', intensity: 0, control: '', step: '' }; renderScreen(); }
-    function dgSetFilter(f) { dgFilter = f; renderScreen(); }
-    function dgSetQuery(v) { dgQuery = v; dgRefreshList(); }
-    function dgAdd() {
-      const text = dgDraft.text.trim();
-      if (!text) { dgMsg = 'Escreva algo antes de salvar.'; renderScreen(); return; }
-      const now = new Date();
-      if (dgEditId) {
-        const it = dgData.items.find(x => x.id === dgEditId);
-        if (it) Object.assign(it, { text: text.slice(0, 1500), emotion: dgDraft.emotion, intensity: dgDraft.intensity, control: dgDraft.control, step: dgDraft.step.trim().slice(0, 140) });
-      } else {
-        dgData.items.unshift({ id: Date.now(), kind: dgTab, text: text.slice(0, 1500), date: isoDay(now), time: pad2(now.getHours()) + ':' + pad2(now.getMinutes()), emotion: dgTab === 'sentimento' ? dgDraft.emotion : '', intensity: dgTab === 'sentimento' ? dgDraft.intensity : 0, control: dgTab === 'preocupacao' ? dgDraft.control : '', step: dgTab === 'preocupacao' ? dgDraft.step.trim().slice(0, 140) : '', status: 'aberta' });
-      }
-      dgMsg = '';
-      if (!dgSave()) { renderScreen(); return; }
-      dgEditId = null; dgDraft = { text: '', emotion: '', intensity: 0, control: '', step: '' };
-      renderScreen(); qcToast('Guardado em Descarrega a Cabeça');
-    }
-    function dgEdit(id) { const it = dgData.items.find(x => x.id === id); if (!it) return; dgTab = it.kind; dgEditId = id; dgDraft = { text: it.text, emotion: it.emotion || '', intensity: it.intensity || 0, control: it.control || '', step: it.step || '' }; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
-    function dgCancel() { dgEditId = null; dgDraft = { text: '', emotion: '', intensity: 0, control: '', step: '' }; dgMsg = ''; renderScreen(); }
-    function dgDel(id) { const it = dgData.items.find(x => x.id === id); if (!it || !confirm('Apagar este registro? Não dá para desfazer.')) return; dgData.items = dgData.items.filter(x => x.id !== id); dgSave(); renderScreen(); }
-    function dgStatus(id, st) { const it = dgData.items.find(x => x.id === id); if (!it) return; it.status = st; dgSave(); if (st !== 'aberta') steCelebrate('dg' + id); renderScreen(); }
-    function dgToTask(id) {
-      const it = dgData.items.find(x => x.id === id); if (!it || it.taskId) return;
-      const title = (it.step || it.text).replace(/\s+/g, ' ').slice(0, 140);
-      const t = { id: Date.now(), title, priority: 'Importante', done: false, cat: 'Pessoal', due: '', subtasks: [], recur: '' };
-      tasks.push(t); setStore('tasks', tasks); it.taskId = t.id; dgSave(); renderScreen(); qcToast('Virou tarefa: ' + title.slice(0, 40));
-    }
-    function dgItemHtml(it) {
-      const meta = fmtDMY(it.date) + (it.time ? ' · ' + it.time : '');
-      let badges = '';
-      if (it.kind === 'sentimento' && it.emotion) badges += '<span class="dx-badge">' + esc(it.emotion) + (it.intensity ? ' · ' + it.intensity + '/5' : '') + '</span>';
-      if (it.kind === 'preocupacao') {
-        badges += it.control === 'posso' ? '<span class="dx-badge gold">Posso agir</span>' : it.control === 'nao' ? '<span class="dx-badge">Fora do meu controle</span>' : '';
-        if (it.status === 'resolvida') badges += '<span class="dx-badge ok">Resolvida</span>';
-        if (it.status === 'solta') badges += '<span class="dx-badge ok">Soltei</span>';
-      }
-      const step = it.kind === 'preocupacao' && it.step ? '<p style="font-size:13px;margin-bottom:8px"><b>Próximo passo:</b> ' + esc(it.step) + '</p>' : '';
-      let acts = '';
-      if (it.kind === 'preocupacao') {
-        if (it.status === 'aberta') acts += '<button type="button" class="dx-btn sm ghost" onclick="dgStatus(' + it.id + ',\'resolvida\')">Resolvi</button><button type="button" class="dx-btn sm ghost" onclick="dgStatus(' + it.id + ',\'solta\')">Soltei</button>';
-        else acts += '<button type="button" class="dx-btn sm ghost" onclick="dgStatus(' + it.id + ',\'aberta\')">Reabrir</button>';
-        acts += it.taskId ? '<span class="dx-badge ok">Já virou tarefa</span>' : '<button type="button" class="dx-btn sm ghost" onclick="dgToTask(' + it.id + ')">Virar tarefa</button>';
-      }
-      acts += '<button type="button" class="dx-btn sm ghost" onclick="dgEdit(' + it.id + ')" aria-label="Editar">' + ico('pencil', 14) + 'Editar</button><button type="button" class="dx-btn sm danger" onclick="dgDel(' + it.id + ')" aria-label="Apagar">' + ico('trash', 14) + '</button>';
-      return '<div class="dx-entry"><div class="dx-meta"><span>' + meta + '</span>' + badges + '</div><p class="txt">' + esc(it.text) + '</p>' + step + '<div class="dx-flex">' + acts + '</div></div>';
-    }
-    function dgListItems() {
-      const q = pgNorm(dgQuery).trim();
-      return dgData.items.filter(x => x.kind === dgTab && (dgFilter === 'todas' || (dgFilter === 'abertas' ? x.status === 'aberta' : x.status !== 'aberta')) && (!q || pgNorm(x.text + ' ' + (x.step || '') + ' ' + (x.emotion || '')).includes(q)));
-    }
-    function dgListHtml() {
-      const l = dgListItems();
-      return l.length ? l.map(dgItemHtml).join('') : '<p class="dx-empty">' + (dgData.items.some(x => x.kind === dgTab) ? 'Nada encontrado com esse filtro.' : 'Nada registrado aqui ainda. Escreva acima o que estiver na sua cabeça.') + '</p>';
-    }
-    function dgRefreshList() { const el = document.getElementById('dg-list'); if (el) el.innerHTML = dgListHtml(); }
-    function renderDescarrega(container) {
-      const week = weekKeys(0), inWeek = x => x.date >= week[0] && x.date <= week[6];
-      const nWeek = dgData.items.filter(inWeek).length, abertas = dgData.items.filter(x => x.kind === 'preocupacao' && x.status === 'aberta').length;
-      const ph = { pensamento: 'O que está passando pela sua cabeça agora?', preocupacao: 'O que está te preocupando?', sentimento: 'Como você está se sentindo e por quê?' }[dgTab];
-      let extra = '';
-      if (dgTab === 'preocupacao') extra = '<span class="dx-lbl">Isso depende de você?</span><div class="dx-flex">' + [['posso', 'Posso agir'], ['nao', 'Fora do meu controle']].map(o => '<button type="button" class="dx-sel" aria-pressed="' + (dgDraft.control === o[0]) + '" onclick="dgDraft.control=dgDraft.control===\'' + o[0] + '\'?\'\':\'' + o[0] + '\';dgSync()">' + o[1] + '</button>').join('') + '</div>' +
-        '<label class="dx-lbl" for="dg-step">Próximo passo (opcional)</label><input id="dg-step" class="dx-in" maxlength="140" value="' + esc(dgDraft.step) + '" oninput="dgDraft.step=this.value" placeholder="Qual é o menor passo possível?">';
-      if (dgTab === 'sentimento') extra = '<span class="dx-lbl">Emoção</span><div class="dx-flex">' + DG_EMOTIONS.map(e => '<button type="button" class="dx-sel" aria-pressed="' + (dgDraft.emotion === e) + '" onclick="dgDraft.emotion=dgDraft.emotion===\'' + e + '\'?\'\':\'' + e + '\';dgSync()">' + e + '</button>').join('') + '</div>' +
-        '<span class="dx-lbl">Intensidade (1 leve, 5 forte)</span><div class="dx-flex">' + [1, 2, 3, 4, 5].map(n => '<button type="button" class="dx-sel" aria-pressed="' + (dgDraft.intensity === n) + '" onclick="dgDraft.intensity=dgDraft.intensity===' + n + '?0:' + n + ';dgSync()" aria-label="Intensidade ' + n + ' de 5">' + n + '</button>').join('') + '</div>';
-      const filt = dgTab === 'preocupacao' ? '<div class="dx-flex" style="margin-bottom:6px">' + [['todas', 'Todas'], ['abertas', 'Abertas'], ['fechadas', 'Resolvidas ou soltas']].map(o => '<button type="button" class="dx-sel" aria-pressed="' + (dgFilter === o[0]) + '" onclick="dgSetFilter(\'' + o[0] + '\')">' + o[1] + '</button>').join('') + '</div>' : '';
-      container.innerHTML = '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Bem-estar</p><h1 class="font-serif-display text-3xl font-bold">Descarrega a Cabeça</h1><p class="text-xs md:text-sm text-[#8B7D95]">Escreva, organize o que preocupa e registre o que sente. Fica só neste aparelho e não aparece na busca.</p></header>' +
-        '<div class="dx-grid"><section class="dx-card dx-span2"><div class="dx-two" style="grid-template-columns:repeat(3,1fr)"><div class="dx-stat"><small>Esta semana</small><strong>' + nWeek + '</strong><em>registros</em></div><div class="dx-stat"><small>Preocupações abertas</small><strong>' + abertas + '</strong><em>' + (abertas ? 'para organizar' : 'nenhuma agora') + '</em></div><div class="dx-stat"><small>Total</small><strong>' + dgData.items.length + '</strong><em>no histórico</em></div></div></section>' +
-        '<section class="dx-card dx-span2"><div class="dx-seg" role="tablist">' + Object.keys(DG_KINDS).map(k => '<button type="button" role="tab" aria-selected="' + (dgTab === k) + '" class="' + (dgTab === k ? 'on' : '') + '" onclick="dgSetTab(\'' + k + '\')">' + DG_KINDS[k] + '</button>').join('') + '</div>' +
-        '<label class="dx-lbl" for="dg-text" style="margin-top:0">' + (dgEditId ? 'Editando registro' : 'Novo registro') + '</label><textarea id="dg-text" class="dx-in" maxlength="1500" placeholder="' + ph + '" oninput="dgDraft.text=this.value">' + esc(dgDraft.text) + '</textarea>' + extra +
-        '<div class="dx-flex" style="margin-top:14px"><button type="button" class="dx-btn" onclick="dgAdd()">' + (dgEditId ? 'Salvar alterações' : 'Guardar') + '</button>' + (dgEditId ? '<button type="button" class="dx-btn ghost" onclick="dgCancel()">Cancelar</button>' : '') + '</div><p class="dx-msg" role="status" aria-live="polite">' + esc(dgMsg) + '</p></section>' +
-        '<section class="dx-card dx-span2"><div class="dx-head"><h2>' + DG_KINDS[dgTab] + '</h2></div>' + filt + '<input type="search" class="dx-in" placeholder="Buscar neste espaço" value="' + esc(dgQuery) + '" oninput="dgSetQuery(this.value)" aria-label="Buscar em ' + DG_KINDS[dgTab] + '" style="margin-bottom:6px"><div id="dg-list">' + dgListHtml() + '</div></section></div>';
-    }
-    // atualiza só os botões de escolha sem perder o texto digitado
-    function dgSync() { const t = document.getElementById('dg-text'); if (t) dgDraft.text = t.value; const s = document.getElementById('dg-step'); if (s) dgDraft.step = s.value; renderScreen(); }
 
     // ================= Planejador de Conteúdo (TikTok) =================
     let cpData = getStore('conteudo', null);
@@ -7851,7 +7628,7 @@
     }
 
     let saudeTab = 'resumo';
-    const SAUDE_TABS = [['resumo', 'Resumo'], ['corpo', 'Corpo'], ['nutricao', 'Nutrição'], ['mente', 'Sono e humor'], ['medico', 'Consultas e remédios']];
+    const SAUDE_TABS = [['resumo', 'Resumo'], ['corpo', 'Corpo'], ['nutricao', 'Nutrição'], ['mente', 'Energia e humor'], ['medico', 'Consultas e remédios']];
     function saudeSetTab(k) { saudeTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function saudeTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções da Saúde">' + SAUDE_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (saudeTab === t[0]) + '" class="' + (saudeTab === t[0] ? 'on' : '') + '" onclick="saudeSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
     let academiaTab = 'hoje';
@@ -7863,7 +7640,7 @@
     function finSetTab(k) { finTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function finTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções de Finanças">' + FIN_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (finTab === t[0]) + '" class="' + (finTab === t[0] ? 'on' : '') + '" onclick="finSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
     let habTab = 'habitos';
-    const HAB_TABS = [['habitos', 'Hábitos e contadores'], ['resumos', 'Resumos'], ['modelos', 'Modelos de rotina']];
+    const HAB_TABS = [['habitos', 'Meus hábitos'], ['resumos', 'Resumos']];
     function habSetTab(k) { habTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function habTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções de Hábitos">' + HAB_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (habTab === t[0]) + '" class="' + (habTab === t[0] ? 'on' : '') + '" onclick="habSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
     let eduTab = 'estudo';
@@ -7874,6 +7651,94 @@
     const SONHOS_TABS = [['sonhos', 'Sonhos'], ['fe', 'Fé e gratidão']];
     function sonhosSetTab(k) { sonhosTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function sonhosTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções de Sonhos e Fé">' + SONHOS_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (sonhosTab === t[0]) + '" class="' + (sonhosTab === t[0] ? 'on' : '') + '" onclick="sonhosSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
+    // ================= Agenda em formato de calendário =================
+    let agendaMonth = '', agendaSheet = false;
+    function agShift(d) { const base = agendaMonth || agendaDay.slice(0, 7), y = +base.slice(0, 4), m = +base.slice(5, 7) - 1 + d, dt = new Date(y, m, 1); agendaMonth = dt.getFullYear() + '-' + pad2(dt.getMonth() + 1); renderScreen(); }
+    function agPick(k) { const again = k === agendaDay; agendaDay = k; if (again) agendaSheet = true; renderScreen(); if (again) agFocus(); }
+    function agOpen() { agendaSheet = true; renderScreen(); agFocus(); }
+    function agFocus() { setTimeout(() => { const t = document.getElementById('event-title'); if (t) t.focus(); }, 80); }
+    function agClose() { agendaSheet = false; renderScreen(); }
+    function agToday() { agendaDay = isoDay(new Date()); agendaMonth = ''; renderScreen(); }
+    function agSheetHtml() {
+      const rot = new Date(agendaDay + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      return '<div class="ag-ov" onclick="if(event.target===this)agClose()" onkeydown="if(event.key===\'Escape\')agClose()"><div class="ag-sheet" role="dialog" aria-modal="true" aria-label="Novo evento">' +
+        '<div class="dx-head"><div><h2>Novo evento</h2><p class="dx-muted" style="text-transform:capitalize">' + rot + '</p></div><button type="button" class="dx-iconbtn" onclick="agClose()" aria-label="Fechar">' + ico('x', 18) + '</button></div>' +
+        '<label class="dx-lbl" for="event-title" style="margin-top:0">Título</label><input type="text" id="event-title" maxlength="80" class="dx-in" placeholder="Nome do compromisso" onkeydown="if(event.key===\'Enter\')addEvent()">' +
+        '<div class="dx-two"><div><label class="dx-lbl" for="event-date">Data</label><input type="date" id="event-date" class="dx-in" value="' + agendaDay + '"></div><div><label class="dx-lbl" for="event-time">Horário</label><input type="time" id="event-time" class="dx-in" value="10:00"></div></div>' +
+        '<label class="dx-lbl" for="event-place">Local</label><input type="text" id="event-place" maxlength="60" class="dx-in" placeholder="Ex.: Presencial, Zoom">' +
+        '<div class="dx-two"><div><label class="dx-lbl" for="event-cat">Categoria</label><select id="event-cat" class="dx-in">' + TASK_CATS.map(c => '<option value="' + c + '">' + (c || 'Sem categoria') + '</option>').join('') + '</select></div>' +
+        '<div><label class="dx-lbl" for="event-recur">Repetir</label><select id="event-recur" class="dx-in"><option value="">Não repete</option><option value="weekly">Toda semana</option><option value="monthly">Todo mês</option></select></div></div>' +
+        '<p id="event-msg" class="dx-msg" role="status" aria-live="polite"></p>' +
+        '<div class="dx-flex" style="margin-top:12px"><button type="button" class="dx-btn" onclick="addEvent()">Salvar evento</button><button type="button" class="dx-btn ghost" onclick="agClose()">Cancelar</button></div></div></div>';
+    }
+    function renderAgenda(container) {
+      const hoje = isoDay(new Date()), base = agendaMonth || agendaDay.slice(0, 7), y = +base.slice(0, 4), mo = +base.slice(5, 7) - 1;
+      const first = (new Date(y, mo, 1).getDay() + 6) % 7, dim = new Date(y, mo + 1, 0).getDate();
+      let cells = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(d => '<div class="dow">' + d + '</div>').join('');
+      for (let i = 0; i < first; i++) cells += '<button type="button" class="empty" tabindex="-1" aria-hidden="true"></button>';
+      for (let d = 1; d <= dim; d++) {
+        const k = base + '-' + pad2(d), n = agendaDayTotal(k), dots = '<span class="dots">' + '<i></i>'.repeat(Math.min(3, n)) + '</span>';
+        cells += '<button type="button" class="' + (k === hoje ? 'today ' : '') + (k === agendaDay ? 'sel' : '') + '" onclick="agPick(\'' + k + '\')" aria-label="' + d + ' de ' + PT_MESES[mo] + (n ? ', ' + n + (n === 1 ? ' compromisso' : ' compromissos') : '') + (k === agendaDay ? ', selecionado. Toque de novo para adicionar' : '') + '"><b>' + d + '</b>' + dots + '</button>';
+      }
+      const lista = eventsForDay(agendaDay), externos = externalForDay(agendaDay);
+      const rot = new Date(agendaDay + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      container.innerHTML = '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Organização</p><h1 class="font-serif-display text-3xl font-bold">Agenda</h1><p class="text-xs md:text-sm text-[#8B7D95]">Toque numa data para ver os compromissos. Toque de novo, ou em “Novo evento”, para adicionar.</p></header>' +
+        '<div class="dx-card" style="margin-bottom:16px"><div class="dx-head"><div class="dx-flex" style="gap:4px"><button type="button" class="dx-iconbtn" onclick="agShift(-1)" aria-label="Mês anterior">' + ico('chevron-left', 18) + '</button><button type="button" class="dx-iconbtn" onclick="agShift(1)" aria-label="Próximo mês">' + ico('chevron-right', 18) + '</button></div><h2 style="flex:1;text-align:center;text-transform:capitalize">' + PT_MESES[mo] + ' ' + y + '</h2><button type="button" class="dx-link" onclick="agToday()">Hoje</button></div><div class="ag-cal">' + cells + '</div></div>' +
+        '<div class="dx-card"><div class="dx-head"><h2 style="text-transform:capitalize;font-size:18px">' + rot + (agendaDay === hoje ? ' · hoje' : '') + '</h2><button type="button" class="dx-btn sm" onclick="agOpen()">+ Novo evento</button></div>' +
+        '<div class="space-y-3">' + (lista.length ? lista.map(eventRowHtml).join('') : (externos.length ? '' : '<p class="dx-empty">Nenhum compromisso neste dia.</p>')) + '</div>' +
+        (externos.length ? '<p class="dx-sec" style="margin-top:14px">De outras abas</p><div class="space-y-2">' + externos.map(externalRowHtml).join('') + '</div>' : '') + '</div>' +
+        '<details class="dx-card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Resumo da semana</summary><div style="margin-top:12px">' + agendaWeekSummaryHtml() + '</div></details>' +
+        '<details class="dx-card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Modelos prontos</summary><p class="dx-muted" style="margin:10px 0">Cria compromissos de exemplo a partir do dia selecionado, sem apagar os que você já tem.</p><div class="dx-flex">' + Object.keys(AGENDA_TEMPLATES).map(k => '<button type="button" class="dx-sel" onclick="useAgendaTemplate(\'' + k + '\')">' + AGENDA_TEMPLATES[k].label + '</button>').join('') + '</div></details>' +
+        (agendaSheet ? agSheetHtml() : '');
+    }
+
+    // ================= Ciclo: registro do dia com botão Salvar =================
+    let cyDraft = null, cyDraftIso = '', cyMsg = '';
+    function cyDraftGet() {
+      if (!cyDraft || cyDraftIso !== cySel) { const d = cyData.days[cySel]; cyDraft = d ? { flow: d.flow || 0, sym: (d.sym || []).slice(), mood: d.mood || '' } : { flow: 0, sym: [], mood: '' }; cyDraftIso = cySel; cyMsg = ''; }
+      return cyDraft;
+    }
+    function cyFlow(n) { const d = cyDraftGet(); d.flow = d.flow === n ? 0 : n; cyMsg = 'Alterações ainda não salvas.'; renderScreen(); }
+    function cySym(i) { const d = cyDraftGet(), k = CY_SYM[i], j = d.sym.indexOf(k); if (j >= 0) d.sym.splice(j, 1); else d.sym.push(k); cyMsg = 'Alterações ainda não salvas.'; renderScreen(); }
+    function cyMood(i) { const d = cyDraftGet(), k = CY_MOOD[i]; d.mood = d.mood === k ? '' : k; cyMsg = 'Alterações ainda não salvas.'; renderScreen(); }
+    function cySaveDay() {
+      const d = cyDraftGet();
+      if (!d.flow && !d.sym.length && !d.mood) delete cyData.days[cySel]; else cyData.days[cySel] = { flow: d.flow, sym: d.sym.slice(), mood: d.mood };
+      cySave(); cyMsg = 'Salvo em ' + fmtDMY(cySel) + '.'; renderScreen();
+    }
+
+    // ================= Hábitos: criação completa e lembrete =================
+    function addHabit() {
+      const g = id => document.getElementById(id), title = g('new-habit-title') ? g('new-habit-title').value.trim().slice(0, 60) : '', msg = g('habit-msg');
+      if (msg) msg.textContent = '';
+      if (!title) { if (msg) msg.textContent = 'Escreva o nome do hábito.'; return; }
+      if (habits.some(h => h.title.toLowerCase() === title.toLowerCase())) { if (msg) msg.textContent = 'Você já tem um hábito com esse nome.'; return; }
+      const goal = Math.min(7, Math.max(1, parseInt(g('new-habit-goal').value, 10) || 7)), grp = g('new-habit-group').value, rem = g('new-habit-remind').value;
+      habits.push({ id: Date.now(), title, streak: 0, done: false, weekGoal: goal, group: HABIT_GROUPS.includes(grp) ? grp : '', remindAt: /^\d{2}:\d{2}$/.test(rem) ? rem : '', why: (g('new-habit-why').value || '').trim().slice(0, 80) });
+      setStore('habitos', habits);
+      renderScreen();
+    }
+    function habitNewFormHtml() {
+      return '<div id="habit-new"><label class="dx-lbl" for="new-habit-title" style="margin-top:0">Novo hábito</label><input type="text" id="new-habit-title" maxlength="60" class="dx-in" placeholder="Ex.: Ler 10 páginas">' +
+        '<div class="dx-two"><div><label class="dx-lbl" for="new-habit-goal">Vezes por semana</label><select id="new-habit-goal" class="dx-in"><option value="7">Todos os dias</option>' + [6, 5, 4, 3, 2, 1].map(n => '<option value="' + n + '">' + n + (n === 1 ? ' vez' : ' vezes') + '</option>').join('') + '</select></div>' +
+        '<div><label class="dx-lbl" for="new-habit-group">Período do dia</label><select id="new-habit-group" class="dx-in"><option value="">Qualquer hora</option>' + HABIT_GROUPS.filter(x => x).map(x => '<option>' + x + '</option>').join('') + '</select></div></div>' +
+        '<div class="dx-two"><div><label class="dx-lbl" for="new-habit-remind">Lembrete (opcional)</label><input type="time" id="new-habit-remind" class="dx-in"></div>' +
+        '<div><label class="dx-lbl" for="new-habit-why">Por que esse hábito? (opcional)</label><input type="text" id="new-habit-why" maxlength="80" class="dx-in" placeholder="Seu motivo"></div></div>' +
+        '<p id="habit-msg" class="dx-msg" role="status" aria-live="polite"></p><button type="button" class="dx-btn" style="margin-top:6px" onclick="addHabit()">+ Criar hábito</button></div>';
+    }
+    const habitProgressHtmlBase = habitProgressHtml;
+    habitProgressHtml = function (h) {
+      return habitProgressHtmlBase(h) + (h.why ? '<p class="text-[10px] text-[#8B7D95] italic">“' + esc(h.why) + '”</p>' : '') + (h.remindAt ? '<p class="text-[10px] text-[#8B7D95]">' + ico('bell', 10, 'mr-0.5') + 'Lembrete às ' + esc(h.remindAt) + '</p>' : '');
+    };
+    function habitReminders(now) {
+      const iso = isoDay(now), nowMin = now.getHours() * 60 + now.getMinutes(), out = [];
+      habits.forEach(h => {
+        if (!h.remindAt || h.done) return;
+        const t = timeToMin(h.remindAt); if (t === null || nowMin < t || nowMin > t + 120) return;
+        out.push({ key: 'hab:' + h.id + ':' + iso, icon: 'target', title: 'Hábito: ' + h.title, okLabel: 'Marcar feito', sub: h.group || 'Hoje', done: () => { const x = habits.find(y => y.id === h.id); if (x && !x.done) toggleHabit(h.id); } });
+      });
+      return out;
+    }
     hydrateIcons();
     initTheme();
     renderNav();
