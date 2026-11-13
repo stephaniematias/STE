@@ -441,11 +441,12 @@
     .dx-logo svg { color: var(--gold); }
     .dx-tools { display: flex; gap: 8px; }
     .dx-iconbtn { width: 40px; height: 40px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--primary-deep); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .dx-tabbar { position: fixed; left: 12px; right: 84px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; justify-content: space-around; padding: 6px 4px 4px; border-radius: 26px; background: rgba(255, 255, 255, .93); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--border-color); box-shadow: 0 18px 40px -16px rgba(50, 35, 110, .5); }
+    .dx-tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; justify-content: space-around; padding: 6px 4px 4px; border-radius: 26px; background: rgba(255, 255, 255, .93); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--border-color); box-shadow: 0 18px 40px -16px rgba(50, 35, 110, .5); }
     .dark .dx-tabbar { background: rgba(32, 27, 69, .94); }
     @media (min-width: 768px) { .dx-tabbar { display: none; } }
     .dx-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 9px; border: 0; background: none; color: var(--text-muted); font: 600 10.5px 'Manrope', sans-serif; position: relative; cursor: pointer; }
     .dx-tab.on { color: var(--primary); }
+    @media (max-width: 389px) { .dx-tab { font-size: 10px; gap: 2px; } .dx-tab svg { width: 20px; height: 20px; } }
     .dx-tab.on::after { content: ''; position: absolute; bottom: 2px; left: 28%; right: 28%; height: 3px; border-radius: 3px; background: var(--primary); }
     .qc-fab { background: linear-gradient(145deg, #9A7FE0, #5B43A8) !important; color: #fff !important; width: 58px !important; height: 58px !important; right: 14px !important; bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important; box-shadow: 0 14px 30px -10px rgba(70, 45, 150, .75), inset 0 1px 0 rgba(255, 255, 255, .35) !important; }
     @media (min-width: 768px) { .qc-fab { right: 30px !important; bottom: 30px !important; } }
@@ -683,9 +684,10 @@
   <!-- BARRA INFERIOR (celular) -->
   <nav class="dx-tabbar" aria-label="Navegação rápida">
     <button type="button" class="dx-tab" data-target="hoje" onclick="navigate('hoje')"><span data-ico="home" data-size="22"></span><span>Início</span></button>
+    <button type="button" class="dx-tab" data-target="tarefas" onclick="navigate('tarefas')"><span data-ico="check-circle" data-size="22"></span><span>Tarefas</span></button>
     <button type="button" class="dx-tab" data-target="saude" onclick="navigate('saude')"><span data-ico="heart-pulse" data-size="22"></span><span>Saúde</span></button>
-    <button type="button" class="dx-tab" data-target="agenda" onclick="navigate('agenda')"><span data-ico="calendar" data-size="22"></span><span>Rotina</span></button>
-    <button type="button" class="dx-tab" data-target="financas" onclick="navigate('financas')"><span data-ico="gem" data-size="22"></span><span>Finanças</span></button>
+    <button type="button" class="dx-tab" data-target="agenda" onclick="navigate('agenda')"><span data-ico="calendar" data-size="22"></span><span>Agenda</span></button>
+    <button type="button" class="dx-tab" data-target="ponto" onclick="navigate('ponto')"><span data-ico="clock" data-size="22"></span><span>Ponto</span></button>
     <button type="button" class="dx-tab" data-target="mais" onclick="navigate('mais')"><span data-ico="menu" data-size="22"></span><span>Mais</span></button>
   </nav>
 
@@ -6756,8 +6758,12 @@
       const n = dailyState.psalm, now = new Date(), h = now.getHours();
       const greet = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
       const dateTxt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-      const list = events.slice().sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-      const rows = list.map(e => '<div class="ste-pop-row"><b>' + esc(e.time || 'dia todo') + '</b><span>' + esc(e.title) + (e.place && e.place !== 'Geral' ? '<em style="color:var(--text-muted);font-size:12.5px;font-style:normal;"> · ' + esc(e.place) + '</em>' : '') + '</span></div>').join('');
+      // Só o que cai HOJE (inclui repetições semanais/mensais), igual à tela inicial e à Agenda.
+      const hojeIso = isoDay(now);
+      const placeHtml = e => e.place && e.place !== 'Geral' ? '<em style="color:var(--text-muted);font-size:12.5px;font-style:normal;"> · ' + esc(e.place) + '</em>' : '';
+      const rowsEv = eventsForDay(hojeIso).map(e => '<div class="ste-pop-row"><b>' + esc(e.time || 'dia todo') + '</b><span>' + esc(e.title) + placeHtml(e) + '</span></div>').join('');
+      const rowsExt = externalForDay(hojeIso).map(x => '<div class="ste-pop-row"><b>dia todo</b><span>' + esc(x.title) + (x.sub ? '<em style="color:var(--text-muted);font-size:12.5px;font-style:normal;"> · ' + esc(x.sub) + '</em>' : '') + '</span></div>').join('');
+      const rows = rowsEv + rowsExt;
       const ov = document.createElement('div');
       ov.id = 'steDailyPop'; ov.className = 'ste-pop-ov';
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Salmo do dia e agenda');
@@ -7305,7 +7311,7 @@
     });
 
     // ---- Navegação ----
-    const DX_TABOF = { hoje: 'hoje', cabelo: 'saude', saude: 'saude', academia: 'saude', ciclo: 'saude', agenda: 'agenda', tarefas: 'agenda', habitos: 'agenda', ponto: 'agenda', revisao: 'agenda', financas: 'financas' };
+    const DX_TABOF = { hoje: 'hoje', tarefas: 'tarefas', saude: 'saude', cabelo: 'saude', academia: 'saude', ciclo: 'saude', agenda: 'agenda', ponto: 'ponto' };
     function dxTab(screen) { return DX_TABOF[screen] || 'mais'; }
     function renderNav() {
       const c = document.getElementById('nav-links-container');
@@ -7865,10 +7871,7 @@
       else if (d === 'ideia') { eduData.ideas.unshift({ id: Date.now(), text: title.slice(0, 140), used: false }); saveEdu(); }
       qcClose(); qcToast('Guardado em ' + QC_DESTS[d]); renderScreen();
     }
-    (function qcFab() {
-      const mk = () => { if (document.getElementById('qc-fab')) return; const b = document.createElement('button'); b.id = 'qc-fab'; b.type = 'button'; b.className = 'qc-fab'; b.setAttribute('aria-label', 'Captura rápida'); b.innerHTML = ico('plus', 24, '', 2.2); b.onclick = qcOpen; document.body.appendChild(b); };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mk); else mk();
-    })();
+    // (botão flutuante "+" de captura rápida removido a pedido; a função qcOpen continua disponível)
 
     setInterval(() => {
       if (currentScreen !== 'hoje' || document.hidden) return;
