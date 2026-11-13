@@ -7072,11 +7072,27 @@
     }
     function ptEditMark(iso, i, val) { if (!ptValid(val)) return; const arr = ptMarks(iso); arr[i] = val; ptSetMarks(iso, arr); }
     function ptDelMark(iso, i) { const arr = ptMarks(iso); arr.splice(i, 1); ptSetMarks(iso, arr); }
+    function ptAddMsg(iso, text) {
+      const m = document.getElementById('pt-addmsg-' + iso);
+      if (m) { m.textContent = text; m.style.display = text ? 'block' : 'none'; }
+    }
     function ptAddMark(iso) {
       const el = document.getElementById('pt-add-' + iso);
-      if (!el || !ptValid(el.value)) return;
-      const arr = ptMarks(iso); if (arr.includes(el.value)) return;
-      arr.push(el.value); ptSetMarks(iso, arr);
+      if (!el) return;
+      let v = (el.value || '').trim();
+      // iPhone/iPad mostram uma hora no campo mesmo sem ela ter sido escolhida (value fica vazio).
+      // Hoje: usa a hora de agora. Outros dias: pede para escolher.
+      if (!v) {
+        if (iso === isoDay(new Date())) { const n = new Date(); v = pad2(n.getHours()) + ':' + pad2(n.getMinutes()); }
+        else { ptAddMsg(iso, 'Toque no campo e escolha a hora antes de adicionar.'); try { el.focus(); } catch (e) {} return; }
+      }
+      v = v.slice(0, 5);
+      if (!ptValid(v)) { ptAddMsg(iso, 'Horário inválido. Use o formato HH:MM.'); return; }
+      const arr = ptMarks(iso);
+      if (arr.includes(v)) { ptAddMsg(iso, 'Já existe um horário às ' + v + ' neste dia. Escolha outro.'); return; }
+      arr.push(v);
+      ptAddMsg(iso, '');
+      ptSetMarks(iso, arr);
     }
     function ptSetStatus(iso, v) {
       const d = pontoData.days[iso] || (pontoData.days[iso] = { marks: [] });
@@ -7170,6 +7186,7 @@
           '<input type="time" class="pt-in" value="' + m + '" onchange="ptEditMark(\'' + iso + '\',' + i + ',this.value)">' +
           '<button type="button" class="pt-sbtn ghost" aria-label="Apagar horário" onclick="ptDelMark(\'' + iso + '\',' + i + ')">' + ico('x', 14) + '</button></div>').join('') +
           '<div class="pt-edit-row"><input type="time" class="pt-in" id="pt-add-' + iso + '"><button type="button" class="pt-sbtn" onclick="ptAddMark(\'' + iso + '\')">+ Adicionar horário</button></div>' +
+          '<p id="pt-addmsg-' + iso + '" class="pt-note" role="alert" style="display:none;margin:0 0 8px;color:#e8836f"></p>' +
           '<div class="pt-edit-row"><span style="min-width:96px;font-weight:700">Situação do dia</span><select class="pt-in" aria-label="Situação do dia" onchange="ptSetStatus(\'' + iso + '\',this.value)"><option value="">Dia normal</option>' + Object.keys(PT_ST).map(k => '<option value="' + k + '"' + (st === k ? ' selected' : '') + '>' + PT_ST[k] + '</option>').join('') + '</select></div>' +
           (off ? '<p class="pt-note" style="margin:0 0 6px">Dia sem horas a cumprir: não entra como falta.</p>' : st === 'banco' ? '<p class="pt-note" style="margin:0 0 6px">As horas do dia são descontadas do seu banco de horas.</p>' : '<div class="pt-edit-row"><span style="min-width:96px;font-weight:700">Horas abonadas</span><input type="time" class="pt-in" value="' + (ab ? ptHM(ab) : '') + '" aria-label="Horas abonadas" onchange="ptSetAbono(\'' + iso + '\',this.value)"></div>' + (st === 'treino' ? '<p class="pt-note" style="margin:0 0 6px">Treinamento sem horário batido e sem abono conta o dia inteiro como cumprido.</p>' : '<p class="pt-note" style="margin:0 0 6px">Saiu mais cedo com autorização? Informe quantas horas foram abonadas e elas deixam de ser cobradas.</p>')) +
           '<div class="pt-edit-row"><input type="text" class="pt-in" maxlength="200" style="flex:1;min-width:0" placeholder="Observação (ex.: treinamento da empresa)" aria-label="Observação do dia" value="' + esc(note) + '" onchange="ptSetNote(\'' + iso + '\',this.value)"></div></div>';
