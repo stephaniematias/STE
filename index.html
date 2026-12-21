@@ -644,6 +644,16 @@
     .dx-hero h1, .dx-ask { max-width: none !important; }
     .dx-hero blockquote { max-width: 560px; }
     .dx-grid > .dx-span2 > .custom-card { margin-bottom: 0 !important; }
+
+    .ste-pop-read { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--ste-soft2); color: var(--text-main); font: 700 13px 'Manrope', sans-serif; cursor: pointer; }
+    .ste-pop-read[aria-pressed="true"] { background: rgba(91, 160, 123, .16); border-color: #5BA07B; color: #3F7C55; }
+    .dark .ste-pop-read[aria-pressed="true"] { color: #6FBE8C; }
+
+    .dx-in { box-sizing: border-box; min-width: 0; max-width: 100%; }
+    .dx-in[type="date"], .dx-in[type="time"], .dx-in[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: 44px; }
+    .dx-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .dx-two > * { min-width: 0; }
+    .ag-sheet { overflow-x: hidden; }
   </style>
 </head>
 <body class="antialiased">
@@ -831,9 +841,9 @@
       { id: 'sonhos', label: 'Sonhos & Fé', icon: 'dove', group: 'Vida' },
       { id: 'viagens', label: 'Viagens & Memórias', icon: 'map-pin', group: 'Vida' },
       { id: 'pessoas', label: 'Pessoas & Datas', icon: 'users', group: 'Vida' },
-      { id: 'documentos', label: 'Documentos & Vencimentos', icon: 'bell', group: 'Vida' },
       { id: 'signos', label: 'Signos & Lua', icon: 'moon', group: 'Vida' },
       { id: 'backup', label: 'Sons e backup', icon: 'download', group: 'Sistema' },
+      { id: 'config', label: 'Configurações', icon: 'sliders', group: 'Sistema' },
     ];
 
     let tasks = getStore('tasks', [
@@ -1756,29 +1766,25 @@
           <p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Priorize entre Urgente, Importante e Depois</p>
         </header>
 
-        <div class="custom-card rounded-2xl p-5 mb-8">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#8B7D95] mb-3">Nova Tarefa</h2>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="new-task-title" placeholder="O que precisa ser feito?" class="flex-1 px-4 py-2.5 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs md:text-sm focus:outline-none">
-            <select id="new-task-priority" class="px-3 py-2.5 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs font-medium">
-              <option value="Urgente">Urgente</option>
-              <option value="Importante" selected>Importante</option>
-              <option value="Depois">Depois</option>
-            </select>
-            <select id="new-task-cat" title="Categoria (opcional)" class="px-3 py-2.5 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs font-medium">${TASK_CATS.map(c => '<option value="' + c + '">' + (c || 'Sem categoria') + '</option>').join('')}</select>
-            <input type="date" id="new-task-due" title="Prazo (opcional)" class="px-3 py-2.5 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-            <input type="datetime-local" id="new-task-remind" title="Lembrar em (opcional)" class="px-3 py-2.5 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-            <button onclick="addTask()" class="px-5 py-2.5 bg-[#A56ABD] hover:bg-[#8E4EA7] text-white font-bold text-xs rounded-xl">+ Adicionar</button>
+        <div class="dx-card" style="margin-bottom:20px">
+          <div class="dx-head"><h2 style="font-size:18px">Nova tarefa</h2><button type="button" class="dx-link" onclick="navigate('config')">Editar categorias</button></div>
+          <label class="dx-lbl" for="new-task-title" style="margin-top:0">O que precisa ser feito?</label>
+          <input type="text" id="new-task-title" maxlength="140" class="dx-in" onkeydown="if(event.key==='Enter')addTask()">
+          <div class="dx-two">
+            <div><label class="dx-lbl" for="new-task-priority">Prioridade</label><select id="new-task-priority" class="dx-in"><option value="Urgente">Urgente</option><option value="Importante" selected>Importante</option><option value="Depois">Depois</option></select></div>
+            <div><label class="dx-lbl" for="new-task-cat">Categoria</label><select id="new-task-cat" class="dx-in">${TASK_CATS.map(c => '<option value="' + esc(c) + '">' + esc(c || 'Sem categoria') + '</option>').join('')}</select></div>
           </div>
+          <div class="dx-two">
+            <div><label class="dx-lbl" for="new-task-start">Data de início</label><input type="date" id="new-task-start" class="dx-in"></div>
+            <div><label class="dx-lbl" for="new-task-due">Data de fim</label><input type="date" id="new-task-due" class="dx-in"></div>
+          </div>
+          <label class="dx-lbl" for="new-task-remind">Lembrar em (opcional)</label>
+          <input type="datetime-local" id="new-task-remind" class="dx-in">
+          <p id="new-task-msg" class="dx-msg" role="status" aria-live="polite"></p>
+          <button type="button" class="dx-btn" style="margin-top:8px" onclick="addTask()">+ Adicionar tarefa</button>
         </div>
 
         ${taskWeekSummaryHtml()}
-
-        <div class="custom-card rounded-2xl p-5 mb-6">
-          <h3 class="font-serif-display text-lg font-bold mb-2">Modelos prontos</h3>
-          <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-3">Cria tarefas de exemplo na coluna Depois, sem apagar as que você já tem.</p>
-          <div class="flex flex-wrap gap-2">${Object.keys(TASK_TEMPLATES).map(k => '<button onclick="useTaskTemplate(\'' + k + '\')" class="px-3 py-2 rounded-xl border border-[#A56ABD] text-[#A56ABD] text-xs font-bold">' + esc(TASK_TEMPLATES[k].label) + '</button>').join('')}</div>
-        </div>
 
         <div class="custom-card rounded-2xl p-5 mb-6">
           <div class="flex flex-wrap gap-2">
@@ -2045,7 +2051,7 @@
         <header class="mb-6">
           <p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Bem-estar</p>
           <h1 class="font-serif-display text-3xl font-bold">Saúde & Autocuidado</h1>
-          <p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Cronograma capilar, medidas, sono, alimentação, suplementos e consultas</p>
+          <p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Cronograma capilar, medidas, skincare, alimentação e consultas</p>
         </header>
 
         ${saudeTabsHtml()}
@@ -2053,11 +2059,6 @@
           <div class="dx-pane" ${saudeTab !== 'resumo' ? 'hidden' : ''}>
           <div class="md:col-span-2">${dxHealthHtml(true)}</div>
           ${weekSummaryHtml()}
-          <div class="custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-1">Hoje nos cuidados</h2>
-            <p class="text-xs text-[#8B7D95] mb-3">${medsProgressText()}</p>
-            <button onclick="saudeSetTab('medico')" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">Abrir suplementos e consultas</button>
-          </div>
           <div class="custom-card rounded-2xl p-6">
             <h2 class="font-serif-display text-xl font-bold mb-1">Consultas e exames</h2>
             <p class="text-xs text-[#8B7D95] mb-3">${apptSummaryHtml()}</p>
@@ -2071,82 +2072,14 @@
           </div>
           <div class="dx-pane" ${saudeTab !== 'corpo' ? 'hidden' : ''}>
           ${measuresCardHtml()}
-          ${hairCardHtml()}
+          ${hairModuleHtml()}
           ${skinCardHtml()}
           </div>
           <div class="dx-pane" ${saudeTab !== 'nutricao' ? 'hidden' : ''}>
           ${foodCardHtml()}
           ${shopCardHtml()}
           </div>
-          <div class="dx-pane" ${saudeTab !== 'mente' ? 'hidden' : ''}>
-          <div class="md:col-span-2 custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-1">Sono, energia e humor</h2>
-            <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-4">Um registro rápido por dia. Toque de novo no número escolhido para limpar.</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="p-3 rounded-xl bg-[#FAF5FC] dark:bg-[#2C153A] border border-[#EFE1F5] dark:border-[#3D224D]">
-                <label for="sleep-today" class="text-[10px] font-bold uppercase text-[#8B7D95]">Horas dormidas na última noite</label>
-                <input type="text" inputmode="decimal" id="sleep-today" value="${dayMetric('sleep') ? fmtH(dayMetric('sleep')) : ''}" placeholder="7,5" onchange="saveSleep(this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold">
-                <div class="flex items-center gap-2 mt-3">
-                  <label for="sleep-goal" class="text-[10px] font-bold uppercase text-[#8B7D95]">Meta (horas)</label>
-                  <input type="text" inputmode="decimal" id="sleep-goal" value="${fmtH(sleepGoal())}" onchange="saveSleepGoal(this.value)" class="w-16 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold">
-                </div>
-              </div>
-              <div class="p-3 rounded-xl bg-[#FAF5FC] dark:bg-[#2C153A] border border-[#EFE1F5] dark:border-[#3D224D]">
-                <p class="text-[10px] font-bold uppercase text-[#8B7D95] mb-1">Energia hoje</p>
-                <div class="flex gap-1.5">${scaleButtonsHtml('energy', 'Energia')}</div>
-                <p class="text-[10px] text-[#8B7D95] mt-1.5">1 baixa, 5 alta</p>
-              </div>
-              <div class="p-3 rounded-xl bg-[#FAF5FC] dark:bg-[#2C153A] border border-[#EFE1F5] dark:border-[#3D224D]">
-                <p class="text-[10px] font-bold uppercase text-[#8B7D95] mb-1">Humor hoje</p>
-                <div class="flex gap-1.5">${scaleButtonsHtml('mood', 'Humor')}</div>
-                <p class="text-[10px] text-[#8B7D95] mt-1.5">1 ruim, 5 ótimo</p>
-              </div>
-            </div>
-            <p id="sleep-msg" aria-live="polite" class="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-2"></p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
-              <div>
-                <h3 class="text-xs font-bold flex items-center gap-1.5 mb-2">Sono, em horas (meta ${fmtH(sleepGoal())})</h3>
-                ${barChartSvg('sleep', sleepGoal(), fmtH, 'Horas de sono por dia')}
-              </div>
-              <div class="space-y-4">
-                ${scaleStripHtml('energy', 'Energia, últimos 7 dias')}
-                ${scaleStripHtml('mood', 'Humor, últimos 7 dias')}
-              </div>
-            </div>
-          </div>
-
-          </div>
           <div class="dx-pane" ${saudeTab !== 'medico' ? 'hidden' : ''}>
-          <div class="custom-card rounded-2xl p-6">
-            <h2 class="font-serif-display text-xl font-bold mb-1">Suplementos e medicamentos</h2>
-            <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-4">${medsProgressText()}</p>
-            <div class="space-y-3">
-              ${listOf('meds').map(m => {
-                const done = medDone(m.id);
-                return `
-                <div class="p-3 rounded-xl bg-[#FAF5FC] dark:bg-[#2C153A] border border-[#EFE1F5] dark:border-[#3D224D]">
-                  <div class="flex items-start justify-between gap-2">
-                    <button onclick="toggleMed(${m.id})" aria-pressed="${done}" class="flex items-center gap-3 text-left flex-1">
-                      <span class="w-5 h-5 shrink-0 rounded-full border border-[#A56ABD] flex items-center justify-center ${done ? 'bg-[#A56ABD] text-white' : ''}">${done ? ico('check', 11, '', 2.8) : ''}</span>
-                      <span>
-                        <span class="block text-xs font-bold ${done ? 'text-[#8B7D95]' : ''}">${esc(m.name)}</span>
-                        ${m.note ? '<span class="block text-[11px] text-[#8B7D95]">' + esc(m.note) + '</span>' : ''}
-                      </span>
-                    </button>
-                    <button onclick="deleteMed(${m.id})" aria-label="Remover ${esc(m.name)}" class="text-[#8B7D95] hover:text-red-500">${ico('x', 14)}</button>
-                  </div>
-                  <div class="ml-8">${medStripHtml(m.id)}</div>
-                </div>`;
-              }).join('') || '<p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB]">Nenhum item cadastrado. Adicione abaixo o que você toma no dia a dia.</p>'}
-            </div>
-            <div class="flex flex-wrap gap-2 mt-3">
-              <input type="text" id="new-med-name" maxlength="40" aria-label="Nome do suplemento ou medicamento" placeholder="Nome" onkeydown="if (event.key === 'Enter') addMed()" class="flex-1 min-w-[8rem] px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              <input type="text" id="new-med-note" maxlength="40" aria-label="Dose ou horário, opcional" placeholder="Dose ou horário (opcional)" onkeydown="if (event.key === 'Enter') addMed()" class="flex-1 min-w-[8rem] px-3 py-2 rounded-xl border border-[#EFE1F5] dark:border-[#3D224D] bg-[#FAF5FC] dark:bg-[#2C153A] text-xs">
-              <button onclick="addMed()" class="px-4 py-2 bg-[#A56ABD] text-white font-bold text-xs rounded-xl">+ Adicionar</button>
-            </div>
-            <p id="med-msg" aria-live="polite" class="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1"></p>
-          </div>
-
           <div class="custom-card rounded-2xl p-6">
             <h2 class="font-serif-display text-xl font-bold mb-1">Consultas e exames</h2>
             <p class="text-xs text-[#8B7D95] dark:text-[#C1B1CB] mb-4">${apptSummaryHtml()}</p>
@@ -3725,9 +3658,6 @@
           ${eduMonthSummaryHtml()}
           ${eduDreamsCardHtml()}
           </div>
-          <div class="dx-pane" ${eduTab !== 'ideias' ? 'hidden' : ''}>
-          ${ideasCardHtml()}
-          </div>
         </div>
       `;
     }
@@ -4920,9 +4850,7 @@
           ${psalmCardHtml()}
           ${faithMonthHtml()}
           ${prayerHabitCardHtml()}
-          ${gratitudeCardHtml()}
           ${prayerRequestsCardHtml()}
-          ${notesCardHtml()}
           ${cartaCardHtml().replace('<div ', '<div id="vb-carta" ')}
         </div>
         </div>
@@ -5044,7 +4972,8 @@
       if (field === 'cat') t.cat = TASK_CATS.includes(val) ? val : '';
       else if (field === 'priority') t.priority = ['Urgente', 'Importante', 'Depois'].includes(val) ? val : t.priority;
       else if (field === 'recur') t.recur = ['weekly', 'monthly'].includes(val) ? val : '';
-      else if (field === 'due') { if (val && !validIsoDate(val)) return; t.due = val || ''; }
+      else if (field === 'due') { if (val && !validIsoDate(val)) return; if (val && t.start && t.start > val) return; t.due = val || ''; }
+      else if (field === 'start') { if (val && !validIsoDate(val)) return; if (val && t.due && val > t.due) return; t.start = val || ''; }
       else if (field === 'remindAt') { if (val) t.remindAt = val; else delete t.remindAt; }
       setStore('tasks', tasks);
       renderScreen();
@@ -5073,12 +5002,14 @@
       renderScreen();
     }
     function addTask() {
-      const input = document.getElementById('new-task-title');
-      const priority = document.getElementById('new-task-priority').value;
-      if (!input || !input.value.trim()) return;
-      const remindEl = document.getElementById('new-task-remind'), dueEl = document.getElementById('new-task-due'), catEl = document.getElementById('new-task-cat');
-      const remindAt = remindEl && remindEl.value ? remindEl.value : '', due = dueEl && dueEl.value ? dueEl.value : '', cat = catEl && TASK_CATS.includes(catEl.value) ? catEl.value : '';
-      const t = { id: Date.now(), title: input.value.trim().slice(0, 140), priority, done: false, cat, due, subtasks: [], recur: '' };
+      const input = document.getElementById('new-task-title'), msg = document.getElementById('new-task-msg');
+      const fail = m => { if (msg) msg.textContent = m; };
+      if (!input || !input.value.trim()) { fail('Escreva a tarefa.'); return; }
+      const g = id => { const e = document.getElementById(id); return e && e.value ? e.value : ''; };
+      const priority = g('new-task-priority') || 'Importante', remindAt = g('new-task-remind'), due = g('new-task-due'), start = g('new-task-start'), catV = g('new-task-cat'), cat = TASK_CATS.includes(catV) ? catV : '';
+      if ((due && !validIsoDate(due)) || (start && !validIsoDate(start))) { fail('Data inválida.'); return; }
+      if (start && due && start > due) { fail('A data de início não pode ser depois da data de fim.'); return; }
+      const t = { id: Date.now(), title: input.value.trim().slice(0, 140), priority, done: false, cat, start, due, subtasks: [], recur: '' };
       if (remindAt) t.remindAt = remindAt;
       tasks.push(t);
       setStore('tasks', tasks);
@@ -5127,17 +5058,20 @@
               <div class="grid grid-cols-2 gap-2">
                 <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Coluna<select onchange="setTaskField(${t.id}, 'priority', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold">${['Urgente', 'Importante', 'Depois'].map(p => '<option value="' + p + '"' + (t.priority === p ? ' selected' : '') + '>' + p + '</option>').join('')}</select></label>
                 <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Categoria<select onchange="setTaskField(${t.id}, 'cat', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold">${TASK_CATS.map(c => '<option value="' + c + '"' + (t.cat === c ? ' selected' : '') + '>' + (c || 'Sem categoria') + '</option>').join('')}</select></label>
-                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Prazo<input type="date" value="${esc(t.due)}" onchange="setTaskField(${t.id}, 'due', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold"></label>
+                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Início<input type="date" value="${esc(t.start || '')}" onchange="setTaskField(${t.id}, 'start', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold"></label>
+                <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Fim (prazo)<input type="date" value="${esc(t.due)}" onchange="setTaskField(${t.id}, 'due', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold"></label>
                 <label class="text-[10px] font-bold uppercase text-[#8B7D95]">Repetir<select onchange="setTaskField(${t.id}, 'recur', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold"><option value=""${!t.recur ? ' selected' : ''}>Não repete</option><option value="weekly"${t.recur === 'weekly' ? ' selected' : ''}>Toda semana</option><option value="monthly"${t.recur === 'monthly' ? ' selected' : ''}>Todo mês</option></select></label>
                 <label class="col-span-2 text-[10px] font-bold uppercase text-[#8B7D95]">Lembrete<input type="datetime-local" value="${esc(t.remindAt || '')}" onchange="setTaskField(${t.id}, 'remindAt', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-[#EFE1F5] dark:border-[#3D224D] bg-white dark:bg-[#200B2B] text-xs font-bold"></label>
               </div>
               <button onclick="doneTaskEdit()" class="mt-2.5 text-[11px] font-semibold text-[#A56ABD] underline">Concluir edição</button>`;
     }
     function taskDueHtml(t) {
-      if (!t.due || t.done) return '';
+      if (t.done) return '';
+      const ini = t.start ? '<span class="text-[10px] text-[#8B7D95] ml-1">início ' + fmtDM(t.start) + '</span>' : '';
+      if (!t.due) return ini;
       const hoje = isoDay(new Date()), d = daysBetween(hoje, t.due);
       const cls = d < 0 ? 'text-red-600 dark:text-red-400 font-bold' : d === 0 ? 'text-[#C6A467] font-bold' : 'text-[#8B7D95]';
-      return '<span class="text-[10px] ' + cls + ' ml-1 inline-flex items-center gap-0.5">' + ico('calendar', 11) + (d < 0 ? 'atrasada' : d === 0 ? 'vence hoje' : fmtDM(t.due)) + '</span>';
+      return '<span class="text-[10px] ' + cls + ' ml-1 inline-flex items-center gap-0.5">' + ico('calendar', 11) + (d < 0 ? 'atrasada' : d === 0 ? 'vence hoje' : 'fim ' + fmtDM(t.due)) + '</span>' + ini;
     }
 
     function toggleHabit(id) {
@@ -5368,6 +5302,7 @@
     if (!pdData || typeof pdData !== 'object' || Array.isArray(pdData)) pdData = {};
     if (!Array.isArray(pdData.people)) pdData.people = [];
     if (!Array.isArray(pdData.dates)) pdData.dates = [];
+    if (!Array.isArray(pdData.adv)) pdData.adv = [0];
     function pdSave() { setStore('pessoas', pdData); }
     function pdMD(m, d) { return pad2(m) + '-' + pad2(d); }
     function pdValidMD(m, d) { return m >= 1 && m <= 12 && d >= 1 && d <= new Date(2024, m, 0).getDate(); }
@@ -5437,8 +5372,27 @@
     function pdReminders(now) {
       const iso = isoDay(now), out = [];
       if (now.getHours() < 9) return out;
-      pdForDay(iso).forEach(x => out.push({ key: 'pd:' + iso + ':' + x.id, icon: 'sparkles', title: x.title + ' hoje', sub: x.sub, okLabel: 'Ok', done: () => {} }));
+      pdData.dates.forEach(x => {
+        const hit = x.yearly ? (x.date.slice(5) === iso.slice(5) && iso >= x.date) : x.date === iso;
+        if (!hit) return;
+        const yrs = +iso.slice(0, 4) - +x.date.slice(0, 4);
+        out.push({ key: 'pd:' + iso + ':d' + x.id, icon: 'sparkles', title: x.title + ' hoje', sub: x.yearly && yrs > 0 ? yrs + (yrs === 1 ? ' ano' : ' anos') : 'Data especial', okLabel: 'Ok', done: () => {} });
+      });
+      pdData.people.forEach(p => {
+        if (!p.bm) return;
+        const n = pdNext(pdMD(p.bm, p.bd), iso);
+        if (!pdData.adv.includes(n.days)) return;
+        const idade = p.by ? n.year - p.by : 0, sub = (idade > 0 ? 'Faz ' + idade + ' anos' : 'Aniversário') + (n.days > 0 ? ' · ' + fmtDMY(n.year + '-' + pad2(p.bm) + '-' + pad2(p.bd)) : '');
+        out.push({ key: n.days === 0 ? 'pd:' + iso + ':b' + p.id : 'pdb:' + p.id + ':' + n.year + ':' + n.days, icon: 'sparkles', title: 'Aniversário de ' + p.name + (n.days === 0 ? ' hoje' : ' ' + pdFalta(n.days)), sub, okLabel: 'Ok', done: () => {} });
+      });
       return out;
+    }
+    const PD_ADV = [[0, 'No dia'], [1, '1 dia antes'], [3, '3 dias antes'], [7, '1 semana antes'], [14, '2 semanas antes']];
+    function pdToggleAdv(n) { const i = pdData.adv.indexOf(n); if (i >= 0) pdData.adv.splice(i, 1); else pdData.adv.push(n); pdSave(); renderScreen(); }
+    function pdAdvCardHtml() {
+      return '<div class="md:col-span-2 custom-card rounded-2xl p-6"><h2 class="font-serif-display text-xl font-bold mb-1">Avisos de aniversário</h2><p class="text-xs text-[#8B7D95] mb-3">Escolha quando quer ser lembrada. Os avisos aparecem a partir das 9h, quando o app está aberto' + (notifState() === 'granted' ? ' (e também como notificação do aparelho)' : '') + '.</p><div class="dx-flex">' +
+        PD_ADV.map(o => '<button type="button" class="dx-sel" aria-pressed="' + pdData.adv.includes(o[0]) + '" onclick="pdToggleAdv(' + o[0] + ')">' + o[1] + '</button>').join('') + '</div>' +
+        (pdData.adv.length ? '' : '<p class="dx-muted" style="margin-top:8px">Nenhum aviso de aniversário ligado.</p>') + '</div>';
     }
     function pdCountersCardHtml() {
       const up = pdUpcoming(5), desde = pdData.dates.filter(x => x.mode === 'desde' && pdDesde(x.date));
@@ -5454,16 +5408,16 @@
       const pessoas = pdData.people.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(p =>
         '<div class="flex items-start justify-between gap-2 py-2 border-t border-[#EFE1F5] dark:border-[#3D224D]"><div class="min-w-0"><p class="text-sm font-bold truncate">' + esc(p.name) + (p.rel ? ' <span class="text-[11px] font-normal text-[#8B7D95]">' + esc(p.rel) + '</span>' : '') + '</p>' +
         '<p class="text-[11px] text-[#8B7D95]">' + (p.bm ? 'Aniversário ' + p.bd + ' de ' + PD_MESES[p.bm - 1].toLowerCase() + (p.by ? ' de ' + p.by : '') : 'Sem aniversário') + (p.phone ? ' · ' + esc(p.phone) : '') + '</p>' + (p.note ? '<p class="text-[11px] mt-0.5">' + esc(p.note) + '</p>' : '') + '</div>' +
-        '<button onclick="pdDelPerson(' + p.id + ')" aria-label="Remover ' + esc(p.name) + '" class="text-[#8B7D95] hover:text-red-500 shrink-0">' + ico('x', 14) + '</button></div>').join('');
+        '<div class="flex items-center gap-3 shrink-0"><button onclick="pdEditOpen(\'p\',' + p.id + ')" aria-label="Editar ' + esc(p.name) + '" class="text-[#8B7D95] hover:text-[#A56ABD]">' + ico('pencil', 14) + '</button><button onclick="pdDelPerson(' + p.id + ')" aria-label="Remover ' + esc(p.name) + '" class="text-[#8B7D95] hover:text-red-500">' + ico('x', 14) + '</button></div></div>').join('');
       const datas = pdData.dates.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => { const t = x.mode === 'desde' ? pdDesde(x.date) : null;
         const info = x.mode === 'desde' ? (t ? t.dias.toLocaleString('pt-BR') + ' dias desde ' + fmtDMY(x.date) : 'Data no futuro: ' + fmtDMY(x.date)) : fmtDMY(x.date) + (x.yearly ? ' · todo ano' : '');
         return '<div class="flex items-center justify-between gap-2 py-2 border-t border-[#EFE1F5] dark:border-[#3D224D]"><div class="min-w-0"><p class="text-sm font-bold truncate">' + esc(x.title) + '</p><p class="text-[11px] text-[#8B7D95]">' + info + '</p></div>' +
-          '<button onclick="pdDelDate(' + x.id + ')" aria-label="Remover ' + esc(x.title) + '" class="text-[#8B7D95] hover:text-red-500 shrink-0">' + ico('x', 14) + '</button></div>'; }).join('');
+          '<div class="flex items-center gap-3 shrink-0"><button onclick="pdEditOpen(\'d\',' + x.id + ')" aria-label="Editar ' + esc(x.title) + '" class="text-[#8B7D95] hover:text-[#A56ABD]">' + ico('pencil', 14) + '</button><button onclick="pdDelDate(' + x.id + ')" aria-label="Remover ' + esc(x.title) + '" class="text-[#8B7D95] hover:text-red-500">' + ico('x', 14) + '</button></div></div>'; }).join('');
       container.innerHTML =
         '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Vida</p><h1 class="font-serif-display text-3xl font-bold">Pessoas & Datas</h1>' +
         '<p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Cadastre uma vez. Aniversários e datas aparecem sozinhos na Agenda, em Contadores e nos lembretes.</p></header>' +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">' +
-        '<div class="md:col-span-2 custom-card rounded-2xl p-6"><h2 class="font-serif-display text-xl font-bold mb-2">Próximas datas</h2>' + upHtml + '</div>' +
+        '<div class="md:col-span-2 custom-card rounded-2xl p-6"><h2 class="font-serif-display text-xl font-bold mb-2">Próximas datas</h2>' + upHtml + '</div>' + pdAdvCardHtml() +
         '<div class="custom-card rounded-2xl p-6"><h2 class="font-serif-display text-xl font-bold mb-3">Pessoas</h2>' +
         '<div class="grid grid-cols-2 gap-2 mb-2"><input id="pd-name" maxlength="60" placeholder="Nome" aria-label="Nome" class="' + inCls + ' col-span-2"><input id="pd-rel" maxlength="40" placeholder="Relação (opcional)" aria-label="Relação" class="' + inCls + '"><input id="pd-phone" maxlength="30" placeholder="Telefone (opcional)" aria-label="Telefone" class="' + inCls + '">' +
         '<input id="pd-bd" type="number" min="1" max="31" placeholder="Dia" aria-label="Dia do aniversário" class="' + inCls + '"><select id="pd-bm" aria-label="Mês do aniversário" class="' + inCls + '"><option value="">Mês</option>' + PD_MESES.map((m, i) => '<option value="' + (i + 1) + '">' + m + '</option>').join('') + '</select>' +
@@ -5633,7 +5587,7 @@
 
     // ================= Documentos & Vencimentos (só nome, tipo e data: nunca números de documentos) =================
     const DOC_CATS = ['Documento', 'Exame', 'Vacina', 'Garantia', 'Assinatura', 'Contrato', 'Outro'];
-    let dcData = getStore('documentos', null);
+    let dcData = null; /* módulo Documentos removido da interface; os dados antigos continuam guardados no backup */
     if (!Array.isArray(dcData)) dcData = [];
     let dcEdit = 0;
     function dcSave() { setStore('documentos', dcData); }
@@ -5832,11 +5786,7 @@
       if (par(['Fogo', 'Ar']) || par(['Terra', 'Água'])) return { t: 'Combinam bem', d: x + ' e ' + y + ' se complementam' };
       return { t: 'Pedem ajustes', d: x + ' e ' + y + ' têm ritmos diferentes' };
     }
-    function sgSetMe() {
-      const d = +(document.getElementById('sg-d') || {}).value, m = +(document.getElementById('sg-m') || {}).value, msg = document.getElementById('sg-msg');
-      if (!pdValidMD(m, d)) { if (msg) msg.textContent = 'Escolha um dia e um mês que existam.'; return; }
-      sgData.me = { d, m }; sgSave(); renderScreen();
-    }
+
     function sgClear() { if (!confirm('Remover a sua data de nascimento daqui?')) return; delete sgData.me; sgSave(); renderScreen(); }
     // Lua: média astronômica (referência: lua nova de 06/01/2000 18:14 UTC). Erro de cerca de 1 dia. O desenho segue o céu do Brasil (hemisfério sul): crescente com a luz à esquerda.
     const MOON_SYN = 29.530588853, MOON_REF = Date.UTC(2000, 0, 6, 18, 14);
@@ -5860,21 +5810,7 @@
       });
       return '<svg viewBox="0 0 220 220" width="100%" style="max-width:240px;display:block;margin:0 auto" role="img" aria-label="Roda dos signos">' + h + '</svg>';
     }
-    function renderSignos(container) {
-      const now = new Date(), ms = now.getTime(), hoje = isoDay(now), mo = moonInfo(ms), sol = sgIdx(now.getMonth() + 1, now.getDate()), me = sgData.me ? sgIdx(sgData.me.m, sgData.me.d) : -1;
-      const fm = x => fmtDM(isoDay(new Date(x)));
-      let meu;
-      if (me < 0) meu = '<p class="cy-note" style="margin-bottom:10px">Informe o dia e o mês do seu nascimento, uma vez só, e o STE descobre seu signo.</p><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="sg-d" class="cy-in" type="number" min="1" max="31" placeholder="Dia" aria-label="Dia do nascimento"><select id="sg-m" class="cy-in" style="width:140px" aria-label="Mês do nascimento">' + PD_MESES.map((x, i) => '<option value="' + (i + 1) + '">' + x + '</option>').join('') + '</select><button class="cy-btn" style="margin:0" onclick="sgSetMe()">Descobrir</button></div><p id="sg-msg" aria-live="polite" style="font-size:11px;font-weight:700;color:#c0392b;margin-top:6px"></p>';
-      else { const x = SG[me]; meu = sgWheel(me) + '<h2 class="cy-h" style="text-align:center;margin-top:8px;font-size:26px;color:' + SG_COL[x[3]] + '">' + x[0] + '</h2><p style="text-align:center;font-size:12px;margin-bottom:8px">' + pad2(x[2]) + '/' + pad2(x[1]) + ' a ' + sgFim(me) + ' · ' + x[3] + ' · ' + x[4] + ' · regente ' + x[5] + '</p><p style="text-align:center;font-size:13px">Palavras-chave da tradição: <b>' + x[6] + '</b></p><p style="text-align:center;margin-top:8px"><button class="cy-btn alt" style="margin:0" onclick="sgClear()">Trocar data</button></p>'; }
-      const pessoas = pdData.people.filter(p => p.bm).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(p => { const i = sgIdx(p.bm, p.bd), af = me >= 0 ? sgAfin(me, i) : null;
-        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border-color);font-size:13px"><span><b>' + esc(p.name) + '</b> · ' + SG[i][0] + ' <span style="color:var(--text-muted);font-size:11px">' + SG[i][3] + '</span></span>' + (af ? '<span style="text-align:right;font-weight:700;font-size:12px;color:' + (af.t === 'Pedem ajustes' ? 'var(--text-muted)' : 'var(--primary)') + '">' + af.t + '<br><span style="font-weight:500;font-size:10px;color:var(--text-muted)">' + af.d + '</span></span>' : '') + '</div>'; }).join('');
-      container.innerHTML =
-        '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Vida</p><h1 class="font-serif-display text-3xl font-bold">Signos & Lua</h1><p class="text-xs md:text-sm text-[#8B7D95] dark:text-[#C1B1CB]">Calculado pela data de nascimento e pelo calendário. Nada aqui é inventado nem previsão do seu dia.</p></header>' +
-        '<div class="cy-card"><h2 class="cy-h">Meu signo</h2>' + meu + '</div>' +
-        '<div class="cy-card"><h2 class="cy-h">Lua agora</h2><div style="display:flex;align-items:center;gap:16px"><div style="color:var(--text-main)">' + moonSvg(mo.age) + '</div><div><p style="font-size:20px;font-weight:700;font-family:Fraunces,serif">' + mo.nome + '</p><p style="font-size:12px;color:var(--text-muted)">Iluminação ≈ ' + Math.round(mo.f * 100) + '% · ' + Math.floor(mo.age) + ' dias desde a nova</p><p style="font-size:12px;margin-top:6px">Próxima cheia: <b>' + fm(mo.proxCheia) + '</b><br>Próxima nova: <b>' + fm(mo.proxNova) + '</b></p></div></div><p class="cy-note" style="margin-top:8px">Datas aproximadas, com diferença de até 1 dia. O Sol está em <b>' + SG[sol][0] + '</b> hoje (de ' + pad2(SG[sol][2]) + '/' + pad2(SG[sol][1]) + ' a ' + sgFim(sol) + ').</p></div>' +
-        '<div class="cy-card"><h2 class="cy-h">Pessoas e afinidade</h2>' + (pessoas || '<p class="cy-note">Cadastre aniversários em Pessoas & Datas e o signo de cada pessoa aparece aqui sozinho.</p>') + (pessoas && me < 0 ? '<p class="cy-note" style="margin-top:8px">Informe seu nascimento acima para ver a afinidade.</p>' : '') + '</div>' +
-        '<p class="cy-note" style="margin:0 4px 16px">Astrologia é uma tradição simbólica, sem comprovação científica. A afinidade segue só a regra clássica dos elementos e não diz nada sobre como uma relação vai ser. Quem nasce nos dias de troca de signo pode ser de um signo ou do outro, dependendo do horário e do ano.</p>';
-    }
+
 
     function externalRowHtml(x) {
       return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-dashed border-[#EFE1F5] dark:border-[#3D224D]">
@@ -6760,8 +6696,10 @@
       const n = dailyState.psalm, now = new Date(), h = now.getHours();
       const greet = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
       const dateTxt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-      const list = events.slice().sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-      const rows = list.map(e => '<div class="ste-pop-row"><b>' + esc(e.time || 'dia todo') + '</b><span>' + esc(e.title) + (e.place && e.place !== 'Geral' ? '<em style="color:var(--text-muted);font-size:12.5px;font-style:normal;"> · ' + esc(e.place) + '</em>' : '') + '</span></div>').join('');
+      const hojeIso = isoDay(now), nowMin = h * 60 + now.getMinutes();
+      const evs = eventsForDay(hojeIso).filter(e => { const t = timeToMin(e.time); return t === null || t >= nowMin - 5; }).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+      const row = (t, title, sub) => '<div class="ste-pop-row"><b>' + esc(t) + '</b><span>' + esc(title) + (sub ? '<em style="color:var(--text-muted);font-size:12.5px;font-style:normal;"> · ' + esc(sub) + '</em>' : '') + '</span></div>';
+      const rows = evs.map(e => row(e.time || 'dia todo', e.title, e.place && e.place !== 'Geral' ? e.place : '')).join('') + externalForDay(hojeIso).map(x => row('hoje', x.title, x.sub || '')).join('');
       const ov = document.createElement('div');
       ov.id = 'steDailyPop'; ov.className = 'ste-pop-ov';
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Salmo do dia e agenda');
@@ -6771,10 +6709,13 @@
         '<div style="margin-top:4px;"><span class="ste-psalm-num ste-pop-title">Salmo ' + n + '</span></div>' +
         '<div class="ste-pop-text">' + esc(PSALM_THEMES[n - 1]) + '</div>' +
         '<a class="ste-pop-link" href="https://www.bibliaonline.com.br/acf/sl/' + n + '" target="_blank" rel="noopener">Ler o Salmo ' + n + ' completo ' + ico('arrow-up-right', 13) + '</a>' +
+        '<button type="button" id="stePopRead" class="ste-pop-read" aria-pressed="' + (sonhosData.psalmRead[isoDay(now)] === n) + '">' + (sonhosData.psalmRead[isoDay(now)] === n ? ico('check-circle', 16) + ' Li o Salmo de hoje' : ico('bible', 16) + ' Marcar como lido') + '</button>' +
         '<div class="ste-pop-label">' + ico('calendar', 14) + 'Hoje</div>' +
-        '<div class="ste-pop-rows">' + (rows || '<div class="ste-pop-empty">Sua agenda está livre hoje.</div>') + '</div>' +
+        '<div class="ste-pop-rows">' + (rows || '<div class="ste-pop-empty">Nada mais na agenda por hoje.</div>') + '</div>' +
         '<button class="ste-pop-btn" id="steDailyClose" type="button">Começar o dia</button></div>';
       document.body.appendChild(ov);
+      const lk = ov.querySelector('.ste-pop-link'); if (lk) lk.addEventListener('click', () => psalmSetRead(true));
+      ov.querySelector('#stePopRead').onclick = psalmPopToggle;
       const onKey = e => { if (e.key === 'Escape') close(); };
       const close = () => {
         document.removeEventListener('keydown', onKey);
@@ -6968,7 +6909,14 @@
     const PT_ST = { folga: 'Folga', feriado: 'Feriado', atestado: 'Atestado', ferias: 'Férias', banco: 'Folga do banco de horas', treino: 'Treinamento' };
     const PT_ST_OFF = ['folga', 'feriado', 'atestado', 'ferias'];
     function ptDay(iso) { return pontoData.days[iso] || null; }
-    function ptStatus(iso) { const d = ptDay(iso); if (!d) return ''; return PT_ST[d.st] ? d.st : (d.off ? 'folga' : ''); }
+    // Feriados nacionais (fixos + Sexta-feira Santa). Facultativos e locais: marque o dia como Feriado.
+    function ptEaster(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, dia); }
+    const PT_HOL_FIXOS = { '01-01': 'Confraternização Universal', '04-21': 'Tiradentes', '05-01': 'Dia do Trabalho', '09-07': 'Independência', '10-12': 'Nossa Senhora Aparecida', '11-02': 'Finados', '11-15': 'Proclamação da República', '11-20': 'Consciência Negra', '12-25': 'Natal' };
+    function ptNatHol(iso) { if (PT_HOL_FIXOS[iso.slice(5)]) return PT_HOL_FIXOS[iso.slice(5)]; const e = ptEaster(+iso.slice(0, 4)); return isoDay(new Date(e.getFullYear(), e.getMonth(), e.getDate() - 2)) === iso ? 'Sexta-feira Santa' : ''; }
+    function ptHolOn() { return pontoData.cfg.autoHol !== false; }
+    function ptAutoHol(iso) { if (!ptHolOn() || !ptNatHol(iso)) return false; const d = ptDay(iso); return !(d && (PT_ST[d.st] || d.off)); }
+    function ptSetHol(on) { pontoData.cfg.autoHol = !!on; ptSave(); renderScreen(); }
+    function ptStatus(iso) { const d = ptDay(iso); if (d && PT_ST[d.st]) return d.st; if (d && d.off) return 'folga'; return ptAutoHol(iso) && !ptMarks(iso).length ? 'feriado' : ''; }
     function ptIsOff(iso) { return PT_ST_OFF.includes(ptStatus(iso)); }
     function ptNote(iso) { const d = ptDay(iso); return d && typeof d.note === 'string' ? d.note : ''; }
     function ptAbono(iso) { const d = ptDay(iso); return d && d.abono > 0 ? Math.round(d.abono) : 0; }
@@ -6982,7 +6930,7 @@
     }
     function ptDow(iso) { const p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getDay(); }
     function ptExpected(iso) {
-      if (iso < ptStart() || ptIsOff(iso) || !pontoData.cfg.workdays.includes(ptDow(iso))) return 0;
+      if (iso < ptStart() || ptIsOff(iso) || ptAutoHol(iso) || !pontoData.cfg.workdays.includes(ptDow(iso))) return 0;
       const base = pontoData.cfg.daily, ab = ptAbono(iso);
       if (ab > 0) return Math.max(0, base - ab);
       return ptStatus(iso) === 'treino' && !ptMarks(iso).length ? 0 : base;
@@ -7226,6 +7174,7 @@
           '<p class="pt-note" style="margin-top:14px">Começar a contar o banco de horas em</p><input type="date" class="pt-in" value="' + (pontoData.cfg.start || '') + '" onchange="ptSetStart(this.value)"><p class="pt-note" style="margin:4px 0 0">Os dias antes dessa data não contam como horas devidas. Vazio = a partir do primeiro dia que você registrou.</p>' +
           '<p class="pt-note" style="margin-top:14px">Saldo que você já trazia (em horas, pode ser negativo)</p><input type="text" inputmode="decimal" class="pt-in" style="width:110px" placeholder="0" value="' + (pontoData.cfg.opening ? String(+(pontoData.cfg.opening / 60).toFixed(2)).replace('.', ',') : '') + '" onchange="ptSetOpening(this.value)">' +
           '<p class="pt-note" style="margin-top:14px">Dias de trabalho</p><div class="pt-days">' + PT_DIAS.map((n, i) => '<button type="button" class="pt-day' + (w.includes(i) ? ' on' : '') + '" onclick="ptToggleDow(' + i + ')">' + n + '</button>').join('') + '</div>' +
+          '<label class="pt-edit-row" style="margin-top:18px"><input type="checkbox"' + (ptHolOn() ? ' checked' : '') + ' onchange="ptSetHol(this.checked)"> <b>Feriados nacionais automáticos</b></label><p class="pt-note" style="margin:0">Não contam como horas devidas, e o que você trabalhar neles entra como hora extra. Feriado local ou facultativo: marque o dia como Feriado.</p>' +
           '<label class="pt-edit-row" style="margin-top:18px"><input type="checkbox"' + (pontoData.cfg.remind.on ? ' checked' : '') + ' onchange="ptSetRemind(this.checked)"> <b>Lembrar de bater o ponto</b></label>' +
           (pontoData.cfg.remind.on ? '<p class="pt-note" style="margin:0 0 8px">Horário em que você costuma bater cada ponto. O lembrete aparece nessa hora e some sozinho depois que você registrar.</p>' +
             PT_LABELS.map((n, i) => '<div class="pt-edit-row"><span style="min-width:96px;font-weight:700">' + n + '</span><input type="time" class="pt-in" value="' + pontoData.cfg.remind.times[i] + '" onchange="ptSetRemindTime(' + i + ',this.value)"></div>').join('') : '') : '') + '</div>';
@@ -7341,7 +7290,7 @@
       renderScreen();
       if (section) dxScrollTo(section); else window.scrollTo({ top: 0, behavior: steScroll() });
     }
-    const DX_SUB = [['agenda', 'tarefas', 'habitos', 'ponto', 'revisao'], ['saude', 'academia', 'ciclo'], ['sonhos', 'viagens', 'pessoas', 'documentos', 'signos'], ['estudos', 'conteudo']];
+    const DX_SUB = [['agenda', 'tarefas', 'habitos', 'ponto', 'revisao'], ['saude', 'academia', 'ciclo'], ['sonhos', 'viagens', 'pessoas', 'signos'], ['estudos', 'conteudo']];
     const DX_SHORT = { agenda: 'Agenda', tarefas: 'Tarefas', habitos: 'Hábitos', ponto: 'Ponto', revisao: 'Revisão', saude: 'Saúde', academia: 'Academia', ciclo: 'Ciclo', sonhos: 'Sonhos & Fé', viagens: 'Viagens', pessoas: 'Pessoas', documentos: 'Documentos', signos: 'Signos & Lua', estudos: 'Estudos', conteudo: 'Conteúdo' };
     function dxSubnavHtml(id) {
       const g = DX_SUB.find(a => a.indexOf(id) >= 0);
@@ -7353,7 +7302,7 @@
       rolloverDay();
       syncHabits();
       if (currentScreen !== 'sonhos' && vaultKey && !vaultDirty()) vaultReset();
-      const R = { hoje: renderHoje, tarefas: renderTarefas, agenda: renderAgenda, habitos: renderHabitos, saude: renderSaude, academia: renderAcademia, financas: renderFinancas, estudos: renderEstudos, sonhos: renderSonhos, ponto: renderPonto, pessoas: renderPessoas, revisao: renderRevisao, documentos: renderDocumentos, ciclo: renderCiclo, signos: renderSignos, backup: renderBackup, viagens: renderViagens, mais: renderMais, conteudo: renderConteudo };
+      const R = { hoje: renderHoje, tarefas: renderTarefas, agenda: renderAgenda, habitos: renderHabitos, saude: renderSaude, academia: renderAcademia, financas: renderFinancas, estudos: renderEstudos, sonhos: renderSonhos, ponto: renderPonto, pessoas: renderPessoas, revisao: renderRevisao, config: renderConfig, ciclo: renderCiclo, signos: renderSignos, backup: renderBackup, viagens: renderViagens, mais: renderMais, conteudo: renderConteudo };
       const fn = R[currentScreen];
       if (fn) fn(container);
       const sub = dxSubnavHtml(currentScreen);
@@ -7457,18 +7406,7 @@
       return '<section class="dx-card"><div class="dx-head"><h2>Seu calendário</h2><button type="button" class="dx-link" onclick="navigate(\'agenda\')">Ver mês ' + ico('arrow-right', 13) + '</button></div><div class="dx-week">' + week + '</div>' +
         (list || '<p class="dx-empty">Nada na agenda para hoje. Toque no + para adicionar um compromisso.</p>') + (items.length > 4 ? '<button type="button" class="dx-link" onclick="navigate(\'agenda\')">+ ' + (items.length - 4) + ' hoje</button>' : '') + '</section>';
     }
-    function dxMoodHtml() {
-      const hoje = isoDay(new Date()), cur = dayMetric('mood'), keys = lastDays(7), vals = keys.map(k => dayMetric('mood', k)), ok = vals.filter(v => v > 0);
-      const faces = DX_MOODS.map(m => '<button type="button" class="dx-mood" aria-pressed="' + (cur === m[0]) + '" aria-label="Humor ' + m[0] + ' de 5: ' + m[1] + '" onclick="setDayMetric(\'mood\',' + m[0] + ')">' + dxFace(m[0]) + '<span>' + m[1] + '</span></button>').join('');
-      const dots = vals.map(v => '<i title="' + (v || 'sem registro') + '" style="' + (v ? 'background:rgba(130,102,196,' + (0.2 + v * 0.16).toFixed(2) + ')' : '') + '"></i>').join('');
-      const sk = skinData(), chips = [];
-      ['am', 'pm'].forEach(p => { if (sk[p].length) { const okp = skinComplete(hoje, p); chips.push('<button type="button" class="dx-chip' + (okp ? ' done' : '') + '" onclick="navigate(\'saude\',\'Rotina de Skincare\')">' + ico(okp ? 'check' : 'sparkles', 14) + 'Skincare ' + SKIN_PER[p].toLowerCase() + (okp ? ' feito' : '') + '</button>'); } });
-      const meds = listOf('meds'); if (meds.length) { const md = meds.filter(m => medDone(m.id)).length; chips.push('<button type="button" class="dx-chip' + (md === meds.length ? ' done' : '') + '" onclick="navigate(\'saude\',\'Suplementos\')">' + ico('pill', 14) + 'Suplementos ' + md + '/' + meds.length + '</button>'); }
-      return '<section class="dx-card"><div class="dx-head"><div><h2>Bem-estar mental</h2><p class="dx-muted">Como você está se sentindo hoje?</p></div></div><div class="dx-moods" role="group" aria-label="Humor de hoje">' + faces + '</div>' +
-        '<div class="dx-dots" role="img" aria-label="Humor dos últimos 7 dias">' + dots + '<span class="dx-muted" style="margin-left:8px">' + (ok.length ? 'média ' + fmtH(ok.reduce((a, b) => a + b, 0) / ok.length) + ' em 7 dias' : 'sem registros nos últimos 7 dias') + '</span></div>' +
-        (chips.length ? '<div class="dx-chips">' + chips.join('') + '</div>' : '') +
-        '</section>';
-    }
+
     function dxUpcoming() {
       const out = [], base = new Date(), hoje = isoDay(base);
       for (let i = 1; i <= 90 && out.length < 12; i++) {
@@ -7483,7 +7421,7 @@
       return '<section class="dx-card"><div class="dx-head"><h2>Próximos eventos</h2><button type="button" class="dx-link" onclick="navigate(\'agenda\')">Ver todos ' + ico('arrow-right', 13) + '</button></div>' + (list || '<p class="dx-empty">Nenhum evento, aniversário, vencimento ou viagem nos próximos 90 dias.</p>') + '</section>';
     }
     function dxQuickHtml() {
-      const q = [['scale', 'Registrar<br>peso', "navigate('saude','Medidas')"], ['dumbbell', 'Treino<br>do dia', "navigate('academia')"], ['utensils', 'Registrar<br>alimentação', "navigate('saude','Rotina Alimentar')"], ['droplet', 'Meu<br>ciclo', "navigate('ciclo')"], ['pill', 'Medicamentos', "navigate('saude','Suplementos')"], ['target', 'Minhas<br>metas', "dxScrollTo('Suas metas')"]];
+      const q = [['scale', 'Registrar<br>peso', "navigate('saude','Medidas')"], ['dumbbell', 'Treino<br>do dia', "navigate('academia')"], ['utensils', 'Registrar<br>alimentação', "navigate('saude','Rotina Alimentar')"], ['droplet', 'Meu<br>ciclo', "navigate('ciclo')"], ['heart-pulse', 'Consultas<br>e exames', "navigate('saude','Consultas')"], ['target', 'Minhas<br>metas', "dxScrollTo('Suas metas')"]];
       return '<section class="dx-card dx-span2" aria-label="Acesso rápido"><div class="dx-head"><h2>Acesso rápido</h2><button type="button" class="dx-link" onclick="navigate(\'mais\')">Ver todos ' + ico('arrow-right', 13) + '</button></div><div class="dx-quick">' + q.map(x => '<button type="button" class="dx-q" onclick="' + x[2] + '"><i>' + ico(x[0], 28) + '</i><span>' + x[1] + '</span></button>').join('') + '</div></section>';
     }
     function dxTasksHtml() {
@@ -7628,11 +7566,11 @@
         '<section class="dx-card dx-span2"><div class="dx-head"><h2>Posts</h2></div><div class="dx-flex" style="margin-bottom:6px"><button type="button" class="dx-sel" aria-pressed="' + (cpFilter === 'todos') + '" onclick="cpSetFilter(\'todos\')">Todos · ' + cpData.posts.length + '</button>' + CP_STATUS.map(s => '<button type="button" class="dx-sel" aria-pressed="' + (cpFilter === s[0]) + '" onclick="cpSetFilter(\'' + s[0] + '\')">' + s[1] + ' · ' + (counts[s[0]] || 0) + '</button>').join('') + '</div>' +
         (list.length ? list.map(cpPostHtml).join('') : '<p class="dx-empty">' + (cpData.posts.length ? 'Nenhum post neste filtro.' : 'Nenhum post planejado ainda. Toque em “+ Novo post” para começar.') + '</p>') + '</section>' +
         '<section class="dx-card"><div class="dx-head"><h2>Resultados</h2></div>' + cpResultsHtml() + '</section>' +
-        '<section class="dx-card"><div class="dx-head"><h2>Banco de ideias</h2><button type="button" class="dx-link" onclick="navigate(\'estudos\')">Abrir ' + ico('arrow-right', 13) + '</button></div>' + (ideas.length ? ideas.map(i => '<div class="dx-row"><span class="ic">' + ico('lightbulb', 18) + '</span><span class="tx"><b style="white-space:normal">' + esc(i.text) + '</b></span><button type="button" class="dx-btn sm ghost" onclick="cpFromIdea(' + i.id + ')">Planejar</button></div>').join('') : '<p class="dx-empty">Nenhuma ideia livre no Banco de Ideias (Estudos). Anote ideias por lá ou pela captura rápida.</p>') + '</section></div>';
+        '<div class="dx-span2">' + ideasCardHtml() + '</div></div>';
     }
 
     let saudeTab = 'resumo';
-    const SAUDE_TABS = [['resumo', 'Resumo'], ['corpo', 'Corpo'], ['nutricao', 'Nutrição'], ['mente', 'Energia e humor'], ['medico', 'Consultas e remédios']];
+    const SAUDE_TABS = [['resumo', 'Resumo'], ['corpo', 'Corpo'], ['nutricao', 'Nutrição'], ['medico', 'Consultas e exames']];
     function saudeSetTab(k) { saudeTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function saudeTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções da Saúde">' + SAUDE_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (saudeTab === t[0]) + '" class="' + (saudeTab === t[0] ? 'on' : '') + '" onclick="saudeSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
     let academiaTab = 'hoje';
@@ -7648,7 +7586,7 @@
     function habSetTab(k) { habTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function habTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções de Hábitos">' + HAB_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (habTab === t[0]) + '" class="' + (habTab === t[0] ? 'on' : '') + '" onclick="habSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
     let eduTab = 'estudo';
-    const EDU_TABS = [['estudo', 'Estudos'], ['diario', 'Diário e resumo'], ['ideias', 'Ideias (TikTok)']];
+    const EDU_TABS = [['estudo', 'Estudos'], ['diario', 'Diário e resumo']];
     function eduSetTab(k) { eduTab = k; renderScreen(); window.scrollTo({ top: 0, behavior: steScroll() }); }
     function eduTabsHtml() { return '<div class="dx-seg scroll" role="tablist" aria-label="Seções de Estudos e Carreira">' + EDU_TABS.map(t => '<button type="button" role="tab" aria-selected="' + (eduTab === t[0]) + '" class="' + (eduTab === t[0] ? 'on' : '') + '" onclick="eduSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>'; }
     let sonhosTab = 'sonhos';
@@ -7742,6 +7680,423 @@
         out.push({ key: 'hab:' + h.id + ':' + iso, icon: 'target', title: 'Hábito: ' + h.title, okLabel: 'Marcar feito', sub: h.group || 'Hoje', done: () => { const x = habits.find(y => y.id === h.id); if (x && !x.done) toggleHabit(h.id); } });
       });
       return out;
+    }
+    // ================= Menu "+" : acessos rápidos =================
+    let fabKind = '', fabMsg = '';
+    function fabOpen() { fabKind = ''; fabMsg = ''; fabRender(); }
+    function fabClose() { const o = document.getElementById('fab-ov'); if (o) o.remove(); }
+    function fabGo(k) { if (k === 'livre') { fabClose(); qcOpen(); return; } fabKind = k; fabMsg = ''; fabRender(); setTimeout(() => { const f = document.querySelector('#fab-ov input[type=text], #fab-ov input[inputmode]'); if (f) f.focus(); }, 80); }
+    function fabBack() { fabKind = ''; fabMsg = ''; fabRender(); }
+    function fabV(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+    function fabRender() {
+      fabClose();
+      const hoje = isoDay(new Date());
+      const T = { tarefa: 'Nova tarefa', despesa: 'Lançamento rápido', conteudo: 'Planejador de conteúdo', evento: 'Novo compromisso' };
+      let body;
+      if (!fabKind) {
+        const tiles = [['tarefa', 'check-circle', 'Nova tarefa'], ['despesa', 'gem', 'Lançar despesa'], ['conteudo', 'video', 'Ideia de conteúdo'], ['evento', 'calendar', 'Compromisso'], ['livre', 'pencil', 'Escrever livre']];
+        body = '<div class="dx-tiles" style="margin:0">' + tiles.map(t => '<button type="button" class="dx-tile" onclick="fabGo(\'' + t[0] + '\')"><i>' + ico(t[1], 26) + '</i><span>' + t[2] + '</span></button>').join('') + '</div>';
+      } else if (fabKind === 'tarefa') {
+        body = '<label class="dx-lbl" for="fab-t" style="margin-top:0">O que precisa ser feito?</label><input type="text" id="fab-t" maxlength="120" class="dx-in" onkeydown="if(event.key===\'Enter\')fabSave()">' +
+          '<div class="dx-two"><div><label class="dx-lbl" for="fab-p">Prioridade</label><select id="fab-p" class="dx-in"><option>Urgente</option><option selected>Importante</option><option>Depois</option></select></div><div><label class="dx-lbl" for="fab-c">Categoria</label><select id="fab-c" class="dx-in">' + TASK_CATS.map(c => '<option value="' + esc(c) + '">' + esc(c || 'Sem categoria') + '</option>').join('') + '</select></div></div>' +
+          '<div class="dx-two"><div><label class="dx-lbl" for="fab-s">Início</label><input type="date" id="fab-s" class="dx-in"></div><div><label class="dx-lbl" for="fab-d">Fim</label><input type="date" id="fab-d" class="dx-in"></div></div>';
+      } else if (fabKind === 'despesa') {
+        body = '<div class="dx-seg" role="tablist"><button type="button" class="on" id="fab-out" onclick="fabType(\'out\')">Despesa</button><button type="button" id="fab-in" onclick="fabType(\'in\')">Receita</button></div>' +
+          '<div class="dx-two"><div><label class="dx-lbl" for="fab-v" style="margin-top:0">Valor (R$)</label><input type="text" id="fab-v" inputmode="decimal" class="dx-in" placeholder="0,00" onkeydown="if(event.key===\'Enter\')fabSave()"></div><div><label class="dx-lbl" for="fab-d" style="margin-top:0">Data</label><input type="date" id="fab-d" class="dx-in" value="' + hoje + '"></div></div>' +
+          '<label class="dx-lbl" for="fab-t">Descrição</label><input type="text" id="fab-t" maxlength="80" class="dx-in" placeholder="Ex.: Mercado" onkeydown="if(event.key===\'Enter\')fabSave()">' +
+          '<label class="dx-lbl" for="fab-c">Categoria</label><select id="fab-c" class="dx-in">' + FIN_CATS.out.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>';
+      } else if (fabKind === 'conteudo') {
+        body = '<label class="dx-lbl" for="fab-t" style="margin-top:0">Título ou ideia</label><input type="text" id="fab-t" maxlength="120" class="dx-in" onkeydown="if(event.key===\'Enter\')fabSave()">' +
+          '<div class="dx-two"><div><label class="dx-lbl" for="fab-f">Formato</label><select id="fab-f" class="dx-in">' + CP_FORMATS.map(f => '<option>' + f + '</option>').join('') + '</select></div><div><label class="dx-lbl" for="fab-d">Data (opcional)</label><input type="date" id="fab-d" class="dx-in"></div></div>';
+      } else {
+        body = '<label class="dx-lbl" for="fab-t" style="margin-top:0">Título</label><input type="text" id="fab-t" maxlength="80" class="dx-in" onkeydown="if(event.key===\'Enter\')fabSave()">' +
+          '<div class="dx-two"><div><label class="dx-lbl" for="fab-d">Data</label><input type="date" id="fab-d" class="dx-in" value="' + hoje + '"></div><div><label class="dx-lbl" for="fab-h">Horário</label><input type="time" id="fab-h" class="dx-in" value="10:00"></div></div>';
+      }
+      const foot = fabKind ? '<p class="dx-msg" role="status" aria-live="polite">' + esc(fabMsg) + '</p><div class="dx-flex" style="margin-top:12px"><button type="button" class="dx-btn" onclick="fabSave()">Salvar</button><button type="button" class="dx-btn ghost" onclick="fabBack()">Voltar</button></div>' : '';
+      const ov = document.createElement('div');
+      ov.id = 'fab-ov'; ov.className = 'ag-ov';
+      ov.onclick = e => { if (e.target === ov) fabClose(); };
+      ov.onkeydown = e => { if (e.key === 'Escape') fabClose(); };
+      ov.innerHTML = '<div class="ag-sheet" role="dialog" aria-modal="true" aria-label="Acesso rápido"><div class="dx-head"><h2>' + (fabKind ? T[fabKind] : 'Acesso rápido') + '</h2><button type="button" class="dx-iconbtn" onclick="fabClose()" aria-label="Fechar">' + ico('x', 18) + '</button></div>' + body + foot + '</div>';
+      document.body.appendChild(ov);
+    }
+    let fabTipo = 'out';
+    function fabType(t) {
+      fabTipo = t; const o = document.getElementById('fab-out'), i = document.getElementById('fab-in'), c = document.getElementById('fab-c');
+      if (o) o.className = t === 'out' ? 'on' : ''; if (i) i.className = t === 'in' ? 'on' : '';
+      if (c) c.innerHTML = FIN_CATS[t].map(x => '<option>' + esc(x) + '</option>').join('');
+    }
+    function fabSave() {
+      const fail = m => { fabMsg = m; const p = document.querySelector('#fab-ov .dx-msg'); if (p) p.textContent = m; };
+      const t = fabV('fab-t'), hoje = isoDay(new Date());
+      if (fabKind === 'despesa') {
+        const v = parseMoney(fabV('fab-v')), d = fabV('fab-d') || hoje;
+        if (!t) return fail('Escreva uma descrição.');
+        if (!(v > 0) || v > 9999999) return fail('Digite um valor maior que zero.');
+        if (!validIsoDate(d)) return fail('Data inválida.');
+        finTx.push({ id: Date.now(), type: fabTipo, desc: t, amount: Math.round(v * 100) / 100, cat: fabV('fab-c') || 'Outras', date: d, cardId: null });
+        if (!setStoreChecked('fintx', finTx)) { finTx.pop(); return fail('Sem espaço para salvar neste aparelho.'); }
+        fabTipo = 'out';
+      } else if (fabKind === 'tarefa') {
+        if (!t) return fail('Escreva a tarefa.');
+        const s = fabV('fab-s'), d = fabV('fab-d');
+        if ((s && !validIsoDate(s)) || (d && !validIsoDate(d))) return fail('Data inválida.');
+        if (s && d && s > d) return fail('A data de início não pode ser depois do fim.');
+        tasks.push({ id: Date.now(), title: t, priority: fabV('fab-p') || 'Importante', done: false, cat: fabV('fab-c'), start: s, due: d, subtasks: [], recur: '' });
+        setStore('tasks', tasks);
+      } else if (fabKind === 'conteudo') {
+        if (!t) return fail('Escreva o título ou a ideia.');
+        const d = fabV('fab-d'); if (d && !validIsoDate(d)) return fail('Data inválida.');
+        cpData.posts.push({ id: Date.now(), title: t, date: d, time: '', format: fabV('fab-f') || CP_FORMATS[0], status: 'ideia', text: '', tags: '', url: '', m: null });
+        if (!cpSaveData()) { cpData.posts.pop(); return fail('Sem espaço para salvar neste aparelho.'); }
+      } else if (fabKind === 'evento') {
+        const d = fabV('fab-d'), h = fabV('fab-h');
+        if (!t) return fail('Escreva o título.');
+        if (!validIsoDate(d)) return fail('Data inválida.');
+        events.push({ id: Date.now(), time: /^\d{2}:\d{2}$/.test(h) ? h : '', title: t, place: '', cat: '', date: d, recur: '', remind: true });
+        setStore('eventos', events);
+      } else return;
+      fabClose(); qcToast('Salvo'); renderScreen();
+    }
+
+    // ================= Salmo do dia: marcar como lido pelo pop-up =================
+    function psalmSetRead(on) {
+      const n = dailyState && dailyState.psalm, hoje = isoDay(new Date()); if (!n) return;
+      if (on) sonhosData.psalmRead[hoje] = n; else delete sonhosData.psalmRead[hoje];
+      setStore('sonhosfe', sonhosData);
+      const b = document.getElementById('stePopRead'); if (b) { b.setAttribute('aria-pressed', String(!!on)); b.innerHTML = (on ? ico('check-circle', 16) + ' Li o Salmo de hoje' : ico('bible', 16) + ' Marcar como lido'); }
+    }
+    function psalmPopToggle() { const n = dailyState && dailyState.psalm; psalmSetRead(!(n && sonhosData.psalmRead[isoDay(new Date())] === n)); }
+    function dxMoodHtml() {
+      const hoje = isoDay(new Date()), sk = skinData(), chips = [];
+      ['am', 'pm'].forEach(p => { if (sk[p].length) { const okp = skinComplete(hoje, p); chips.push('<button type="button" class="dx-chip' + (okp ? ' done' : '') + '" onclick="navigate(\'saude\',\'Rotina de Skincare\')">' + ico(okp ? 'check' : 'sparkles', 14) + 'Skincare ' + SKIN_PER[p].toLowerCase() + (okp ? ' feito' : '') + '</button>'); } });
+      const ph = hairPlan()[todayIdx()];
+      chips.push('<button type="button" class="dx-chip" onclick="navigate(\'cabelo\')">' + ico('sparkles', 14) + (ph ? 'Cabelo hoje: ' + ph : 'Cronograma capilar') + '</button>');
+      return '<section class="dx-card"><div class="dx-head"><div><h2>Autocuidado</h2><p class="dx-muted">Seu cuidado de hoje</p></div></div><div class="dx-chips" style="margin-top:0">' + chips.join('') + '</div></section>';
+    }
+    const ideaRowHtmlBase = ideaRowHtml;
+    ideaRowHtml = function (i) { return ideaRowHtmlBase(i) + (currentScreen === 'conteudo' && !i.used ? '<div style="margin:-2px 0 8px"><button type="button" class="dx-btn sm ghost" onclick="cpFromIdea(' + i.id + ')">Planejar como post</button></div>' : ''); };
+    Object.assign(ICONS, { 'sliders': { f: '', l: 'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M14 5v4 M8 15v4' } });
+    // ================= Configurações: categorias e pop-ups programados =================
+    let appCfg = getStore('config', null);
+    if (!appCfg || typeof appCfg !== 'object' || Array.isArray(appCfg)) appCfg = {};
+    const CFG_DEF = { task: TASK_CATS.filter(x => x), out: FIN_CATS.out.slice(), in: FIN_CATS.in.slice() };
+    function cfgApply() {
+      if (Array.isArray(appCfg.task)) { TASK_CATS.length = 0; TASK_CATS.push(''); appCfg.task.forEach(c => TASK_CATS.push(c)); }
+      ['out', 'in'].forEach(k => { const a = appCfg[k]; if (Array.isArray(a)) { FIN_CATS[k].length = 0; a.forEach(c => FIN_CATS[k].push(c)); if (!FIN_CATS[k].includes('Outras')) FIN_CATS[k].push('Outras'); } });
+    }
+    cfgApply();
+    let cfgMsg = '';
+    function cfgSaveStore() { if (!setStoreChecked('config', appCfg)) { cfgMsg = 'Sem espaço para salvar neste aparelho.'; return false; } cfgApply(); return true; }
+    function cfgList(kind) { return kind === 'task' ? TASK_CATS.filter(x => x) : FIN_CATS[kind].slice(); }
+    function cfgAddCat(kind) {
+      const el = document.getElementById('cfg-new-' + kind), v = el ? el.value.trim().replace(/\s+/g, ' ').slice(0, 24) : '';
+      if (!v) { cfgMsg = 'Escreva o nome da categoria.'; renderScreen(); return; }
+      const lista = cfgList(kind);
+      if (lista.some(c => c.toLowerCase() === v.toLowerCase())) { cfgMsg = 'Essa categoria já existe.'; renderScreen(); return; }
+      if (lista.length >= 40) { cfgMsg = 'Limite de 40 categorias nesta lista.'; renderScreen(); return; }
+      const nova = kind === 'task' ? lista.concat(v) : lista.filter(c => c !== 'Outras').concat(v, 'Outras');
+      appCfg[kind] = nova; cfgMsg = ''; cfgSaveStore(); renderScreen();
+    }
+    function cfgDelCat(kind, i) {
+      const lista = cfgList(kind), nome = lista[i];
+      if (nome === undefined || (kind !== 'task' && nome === 'Outras')) return;
+      if (!confirm('Remover "' + nome + '"? O que você já registrou com essa categoria continua guardado, só deixa de aparecer como opção.')) return;
+      appCfg[kind] = lista.filter((c, j) => j !== i); cfgMsg = ''; cfgSaveStore(); renderScreen();
+    }
+    function cfgReset(kind) { if (!confirm('Voltar esta lista ao padrão do aplicativo?')) return; delete appCfg[kind]; if (kind === 'task') { TASK_CATS.length = 0; TASK_CATS.push(''); CFG_DEF.task.forEach(c => TASK_CATS.push(c)); } else { FIN_CATS[kind].length = 0; CFG_DEF[kind].forEach(c => FIN_CATS[kind].push(c)); } cfgMsg = ''; setStore('config', appCfg); renderScreen(); }
+    function cfgCardHtml(kind, titulo, desc) {
+      const l = cfgList(kind);
+      return '<section class="dx-card dx-span2"><div class="dx-head"><div><h2>' + titulo + '</h2><p class="dx-muted">' + desc + '</p></div><button type="button" class="dx-link" onclick="cfgReset(\'' + kind + '\')">Restaurar padrão</button></div><div class="dx-flex">' +
+        l.map((c, i) => '<span class="dx-chip">' + esc(c) + ((kind !== 'task' && c === 'Outras') ? '' : ' <button type="button" aria-label="Remover ' + esc(c) + '" onclick="cfgDelCat(\'' + kind + '\',' + i + ')" style="border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1">×</button>') + '</span>').join('') +
+        '</div><div class="dx-two" style="grid-template-columns:1fr auto;margin-top:12px"><input type="text" id="cfg-new-' + kind + '" maxlength="24" class="dx-in" placeholder="Nova categoria" aria-label="Nova categoria" onkeydown="if(event.key===\'Enter\')cfgAddCat(\'' + kind + '\')"><button type="button" class="dx-btn" onclick="cfgAddCat(\'' + kind + '\')">Adicionar</button></div></section>';
+    }
+
+    // ---- pop-ups programados ----
+    let popData = getStore('popups', null);
+    if (!popData || typeof popData !== 'object' || !Array.isArray(popData.items)) popData = { items: [], shown: {} };
+    if (!popData.shown || typeof popData.shown !== 'object') popData.shown = {};
+    let popEdit = null, popMsg = '', popQueue = [], popOpenId = null;
+    const POP_DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const POP_SUG = [['Comer fruta', 'Hora de uma fruta! Cuide de você.'], ['Oração da noite', 'Pare um momento para a oração da noite.'], ['Alongar', 'Levante e alongue o corpo por alguns minutos.'], ['Hora de postar', 'Verifique o Planejador de Conteúdo.']];
+    function popSave() { const hoje = isoDay(new Date()); Object.keys(popData.shown).forEach(k => { if (k.slice(0, 10) !== hoje) delete popData.shown[k]; }); return setStoreChecked('popups', popData); }
+    function popNew(sug) { popEdit = { id: 0, time: '11:00', title: sug ? sug[0] : '', text: sug ? sug[1] : '', days: [], on: true }; popMsg = ''; renderScreen(); }
+    function popEditOpen(id) { const x = popData.items.find(i => i.id === id); if (!x) return; popEdit = JSON.parse(JSON.stringify(x)); popMsg = ''; renderScreen(); }
+    function popCancel() { popEdit = null; popMsg = ''; renderScreen(); }
+    function popField(k, v) { if (popEdit) popEdit[k] = v; }
+    function popDay(d) { if (!popEdit) return; const i = popEdit.days.indexOf(d); if (i >= 0) popEdit.days.splice(i, 1); else popEdit.days.push(d); renderScreen(); }
+    function popSaveItem() {
+      if (!popEdit) return;
+      const title = String(popEdit.title || '').trim().slice(0, 60);
+      if (!title) { popMsg = 'Escreva o título do pop-up.'; renderScreen(); return; }
+      if (!/^\d{2}:\d{2}$/.test(popEdit.time || '')) { popMsg = 'Escolha o horário.'; renderScreen(); return; }
+      const rec = { id: popEdit.id || Date.now(), time: popEdit.time, title, text: String(popEdit.text || '').trim().slice(0, 200), days: popEdit.days.slice().sort(), on: popEdit.on !== false };
+      if (popEdit.id) popData.items = popData.items.map(i => i.id === popEdit.id ? rec : i); else popData.items.push(rec);
+      if (!popSave()) { popMsg = 'Sem espaço para salvar neste aparelho.'; renderScreen(); return; }
+      popEdit = null; popMsg = ''; renderScreen();
+    }
+    function popToggle(id) { const x = popData.items.find(i => i.id === id); if (!x) return; x.on = !x.on; popSave(); renderScreen(); }
+    function popDel(id) { const x = popData.items.find(i => i.id === id); if (!x || !confirm('Apagar o pop-up "' + x.title + '"?')) return; popData.items = popData.items.filter(i => i.id !== id); popSave(); renderScreen(); }
+    function popDays(x) { return !x.days.length || x.days.length === 7 ? 'todos os dias' : x.days.map(d => POP_DAYS[d]).join(', '); }
+    function popCardHtml() {
+      const lista = popData.items.slice().sort((a, b) => a.time.localeCompare(b.time)).map(x => '<div class="dx-row" style="cursor:default"><span class="ic">' + ico('bell', 18) + '</span><span class="tx"><b>' + esc(x.time) + ' · ' + esc(x.title) + '</b><small>' + popDays(x) + (x.on ? '' : ' · desligado') + '</small></span><button type="button" class="dx-sel" aria-pressed="' + x.on + '" onclick="popToggle(' + x.id + ')">' + (x.on ? 'Ligado' : 'Desligado') + '</button><button type="button" class="dx-btn sm ghost" onclick="popEditOpen(' + x.id + ')">' + ico('pencil', 14) + '</button><button type="button" class="dx-btn sm danger" onclick="popDel(' + x.id + ')" aria-label="Apagar">' + ico('trash', 14) + '</button></div>').join('');
+      let form = '';
+      if (popEdit) {
+        form = '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color)"><label class="dx-lbl" for="pop-title" style="margin-top:0">Título</label><input type="text" id="pop-title" maxlength="60" class="dx-in" value="' + esc(popEdit.title) + '" oninput="popField(\'title\',this.value)">' +
+          '<div class="dx-two"><div><label class="dx-lbl" for="pop-time">Horário</label><input type="time" id="pop-time" class="dx-in" value="' + esc(popEdit.time) + '" onchange="popField(\'time\',this.value)"></div><div></div></div>' +
+          '<label class="dx-lbl" for="pop-text">Mensagem (opcional)</label><textarea id="pop-text" class="dx-in" maxlength="200" style="min-height:70px" oninput="popField(\'text\',this.value)">' + esc(popEdit.text) + '</textarea>' +
+          '<span class="dx-lbl">Dias (nenhum marcado = todos os dias)</span><div class="dx-flex">' + POP_DAYS.map((d, i) => '<button type="button" class="dx-sel" aria-pressed="' + popEdit.days.includes(i) + '" onclick="popDay(' + i + ')">' + d + '</button>').join('') + '</div>' +
+          '<p class="dx-msg" role="status" aria-live="polite">' + esc(popMsg) + '</p><div class="dx-flex" style="margin-top:10px"><button type="button" class="dx-btn" onclick="popSaveItem()">Salvar pop-up</button><button type="button" class="dx-btn ghost" onclick="popCancel()">Cancelar</button></div></div>';
+      }
+      return '<section class="dx-card dx-span2"><div class="dx-head"><div><h2>Pop-ups programados</h2><p class="dx-muted">Aparecem no horário escolhido enquanto o app está aberto. O pop-up fixo da manhã continua como está.</p></div><button type="button" class="dx-link" onclick="popTest()">Testar</button></div>' +
+        (lista || (popEdit ? '' : '<p class="dx-empty">Nenhum pop-up ainda. Toque numa sugestão ou em “Novo pop-up”.</p>')) +
+        (popEdit ? '' : '<div class="dx-flex" style="margin-top:12px"><button type="button" class="dx-btn sm" onclick="popNew()">+ Novo pop-up</button>' + POP_SUG.map((s, i) => '<button type="button" class="dx-sel" onclick="popNew(POP_SUG[' + i + '])">' + s[0] + '</button>').join('') + '</div>') + form + '</section>';
+    }
+    function renderConfig(container) {
+      container.innerHTML = '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Sistema</p><h1 class="font-serif-display text-3xl font-bold">Configurações do aplicativo</h1><p class="text-xs md:text-sm text-[#8B7D95]">Inclua ou remova categorias e programe seus pop-ups</p></header><p class="dx-msg" role="status" aria-live="polite">' + esc(cfgMsg) + '</p>' +
+        '<div class="dx-grid">' + popCardHtml() + cfgCardHtml('task', 'Categorias de tarefas e compromissos', 'Aparecem ao criar tarefas e eventos.') + cfgCardHtml('out', 'Categorias de despesas', 'Usadas nos lançamentos de despesa.') + cfgCardHtml('in', 'Categorias de receitas', 'Usadas nos lançamentos de receita.') +
+        '<section class="dx-card dx-span2"><div class="dx-head"><div><h2>Avisos de aniversário</h2><p class="dx-muted">Escolha com quantos dias de antecedência quer ser lembrada.</p></div><button type="button" class="dx-link" onclick="navigate(\'pessoas\')">Abrir ' + ico('arrow-right', 13) + '</button></div></section></div>';
+    }
+    // ---- motor dos pop-ups programados ----
+    function popShowOne(x, now) {
+      popOpenId = x.id;
+      const ov = document.createElement('div'); ov.id = 'pop-ov'; ov.className = 'ag-ov'; ov.style.zIndex = 90;
+      ov.innerHTML = '<div class="ag-sheet" role="alertdialog" aria-modal="true" aria-label="' + esc(x.title) + '" style="text-align:center;max-width:420px"><p class="dx-muted" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700">' + esc(x.time) + '</p><h2 style="margin:6px 0 8px">' + esc(x.title) + '</h2>' + (x.text ? '<p style="line-height:1.5;margin-bottom:6px">' + esc(x.text) + '</p>' : '') +
+        '<div class="dx-flex" style="justify-content:center;margin-top:16px"><button type="button" class="dx-btn" id="pop-ok">Feito</button><button type="button" class="dx-btn ghost" id="pop-snooze">Adiar 15 min</button></div></div>';
+      document.body.appendChild(ov);
+      const fim = () => { ov.remove(); popOpenId = null; setTimeout(popTick, 300); };
+      ov.querySelector('#pop-ok').onclick = () => { popData.shown[isoDay(now) + ':' + x.id] = 1; popSave(); fim(); };
+      ov.querySelector('#pop-snooze').onclick = () => { popData.shown[isoDay(now) + ':' + x.id + ':z'] = Date.now() + 15 * 60000; popSave(); fim(); };
+      ov.onclick = e => { if (e.target === ov) ov.querySelector('#pop-snooze').click(); };
+      if (sysNotifyOk()) { try { sysNotify({ key: 'popup:' + x.id + isoDay(now), title: x.title, sub: x.text || x.time }); } catch (e) {} }
+    }
+    function popTick() {
+      if (popOpenId || document.getElementById('steDailyPop') || document.querySelector('.ste-pop-ov')) return;
+      const now = new Date(), iso = isoDay(now), nm = now.getHours() * 60 + now.getMinutes(), dow = now.getDay();
+      for (const x of popData.items) {
+        if (!x.on || (x.days.length && !x.days.includes(dow))) continue;
+        const t = timeToMin(x.time); if (t === null || nm < t || nm > t + 180) continue;
+        if (popData.shown[iso + ':' + x.id]) continue;
+        const z = popData.shown[iso + ':' + x.id + ':z']; if (z && Date.now() < z) continue;
+        popShowOne(x, now); return;
+      }
+    }
+    function popTest() { popShowOne({ id: 0, time: '', title: 'Teste de pop-up', text: 'É assim que seus pop-ups vão aparecer.' }, new Date()); }
+    setInterval(popTick, 20000); setTimeout(popTick, 4000);
+    // ================= Pessoas & Datas: editar sem apagar =================
+    let pdEd = null;
+    function pdEditOpen(kind, id) {
+      const x = kind === 'p' ? pdData.people.find(p => p.id === id) : pdData.dates.find(d => d.id === id);
+      if (!x) return;
+      pdEd = { kind, id }; const old = document.getElementById('pd-ov'); if (old) old.remove();
+      const f = (i, lab, type, val, extra) => '<div><label class="dx-lbl" for="' + i + '" style="margin-top:0">' + lab + '</label><input id="' + i + '" type="' + type + '" class="dx-in" value="' + esc(val) + '" ' + (extra || '') + '></div>';
+      const body = kind === 'p'
+        ? f('pe-name', 'Nome', 'text', x.name, 'maxlength="60"') + '<div class="dx-two" style="margin-top:10px">' + f('pe-rel', 'Relação', 'text', x.rel || '', 'maxlength="40"') + f('pe-phone', 'Telefone', 'text', x.phone || '', 'maxlength="30"') + '</div>' +
+          '<div class="dx-two" style="margin-top:10px">' + f('pe-bd', 'Dia do aniversário', 'number', x.bd || '', 'min="1" max="31"') + '<div><label class="dx-lbl" for="pe-bm" style="margin-top:0">Mês</label><select id="pe-bm" class="dx-in"><option value="">Sem aniversário</option>' + PD_MESES.map((m, i) => '<option value="' + (i + 1) + '"' + (x.bm === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></div></div>' +
+          '<div class="dx-two" style="margin-top:10px">' + f('pe-by', 'Ano de nascimento (opcional)', 'number', x.by || '', 'min="1900"') + f('pe-note', 'Observação', 'text', x.note || '', 'maxlength="200"') + '</div>'
+        : f('pe-title', 'Nome da data', 'text', x.title, 'maxlength="60"') + '<div class="dx-two" style="margin-top:10px">' + f('pe-date', 'Data', 'date', x.date) + '<div><label class="dx-lbl" for="pe-mode" style="margin-top:0">Contagem</label><select id="pe-mode" class="dx-in"><option value="desde"' + (x.mode === 'desde' ? ' selected' : '') + '>Dias desde</option><option value="ate"' + (x.mode !== 'desde' ? ' selected' : '') + '>Contagem regressiva</option></select></div></div>' +
+          '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="pe-yearly"' + (x.yearly ? ' checked' : '') + '> Repetir todo ano na Agenda</label>';
+      const ov = document.createElement('div'); ov.id = 'pd-ov'; ov.className = 'ag-ov';
+      ov.onclick = e => { if (e.target === ov) pdEditClose(); }; ov.onkeydown = e => { if (e.key === 'Escape') pdEditClose(); };
+      ov.innerHTML = '<div class="ag-sheet" role="dialog" aria-modal="true" aria-label="Editar"><div class="dx-head"><h2>Editar</h2><button type="button" class="dx-iconbtn" onclick="pdEditClose()" aria-label="Fechar">' + ico('x', 18) + '</button></div>' + body + '<p id="pe-msg" class="dx-msg" role="status" aria-live="polite"></p><div class="dx-flex" style="margin-top:12px"><button type="button" class="dx-btn" onclick="pdEditSave()">Salvar alterações</button><button type="button" class="dx-btn ghost" onclick="pdEditClose()">Cancelar</button></div></div>';
+      document.body.appendChild(ov);
+    }
+    function pdEditClose() { const o = document.getElementById('pd-ov'); if (o) o.remove(); pdEd = null; }
+    function pdEditSave() {
+      if (!pdEd) return;
+      const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; }, msg = document.getElementById('pe-msg'), fail = m => { if (msg) msg.textContent = m; };
+      if (pdEd.kind === 'p') {
+        const x = pdData.people.find(p => p.id === pdEd.id); if (!x) return pdEditClose();
+        const name = g('pe-name').slice(0, 60), bd = +g('pe-bd'), bm = +g('pe-bm'), by = +g('pe-by');
+        if (!name) return fail('Escreva o nome.');
+        if ((bd || bm) && !pdValidMD(bm, bd)) return fail('Dia e mês do aniversário não combinam.');
+        if (by && (by < 1900 || by > +isoDay(new Date()).slice(0, 4))) return fail('Ano inválido.');
+        Object.assign(x, { name, rel: g('pe-rel').slice(0, 40), phone: g('pe-phone').slice(0, 30), note: g('pe-note').slice(0, 200), bd: bm ? bd : 0, bm: bm || 0, by: by || 0 });
+      } else {
+        const x = pdData.dates.find(d => d.id === pdEd.id); if (!x) return pdEditClose();
+        const title = g('pe-title').slice(0, 60), date = g('pe-date');
+        if (!title) return fail('Escreva o nome da data.');
+        if (!validIsoDate(date)) return fail('Escolha uma data válida.');
+        Object.assign(x, { title, date, mode: g('pe-mode') === 'desde' ? 'desde' : 'ate', yearly: !!(document.getElementById('pe-yearly') || {}).checked });
+      }
+      pdSave(); pdEditClose(); renderScreen();
+    }
+    // ================= Cronograma Capilar completo =================
+    const HAIR_CARES = [
+      { id: 'hid', name: 'Hidratação', stage: 'Hidratação', every: 7, on: true },
+      { id: 'nut', name: 'Nutrição', stage: 'Nutrição', every: 15, on: true },
+      { id: 'rec', name: 'Reconstrução', stage: 'Reconstrução', every: 30, on: true },
+      { id: 'esf', name: 'Esfoliação do couro cabeludo', every: 15, on: false },
+      { id: 'umec', name: 'Umectação com óleo', every: 15, on: false },
+      { id: 'pontas', name: 'Corte de pontas', every: 75, on: true },
+      { id: 'color', name: 'Coloração ou retoque de raiz', every: 45, on: false }
+    ];
+    const HAIR_TIPOS = ['Liso', 'Ondulado', 'Cacheado', 'Crespo'], HAIR_POROS = ['Baixa', 'Média', 'Alta', 'Não sei'], HAIR_QUIM = ['Coloração', 'Alisamento ou progressiva', 'Descoloração', 'Nenhuma'], HAIR_OBJ = ['Crescimento', 'Definição', 'Reduzir frizz', 'Brilho', 'Cuidar das pontas', 'Manter'];
+    let hairTab = 'semana', hairMsg = '', hairProd = null;
+    function hx() {
+      if (!healthData.hairx || typeof healthData.hairx !== 'object') healthData.hairx = {};
+      const h = healthData.hairx;
+      if (!h.profile || typeof h.profile !== 'object') h.profile = { tipo: '', poros: '', quim: [], obj: [], prod: '' };
+      if (!Array.isArray(h.profile.quim)) h.profile.quim = []; if (!Array.isArray(h.profile.obj)) h.profile.obj = [];
+      if (!h.cares || typeof h.cares !== 'object') h.cares = {};
+      if (!Array.isArray(h.carelog)) h.carelog = [];
+      if (!h.wash || typeof h.wash !== 'object') h.wash = { days: [], log: [] };
+      if (!Array.isArray(h.wash.days)) h.wash.days = []; if (!Array.isArray(h.wash.log)) h.wash.log = [];
+      return h;
+    }
+    function hxSave() { setStore('health', healthData); }
+    function hxAdd(iso, n) { const p = iso.split('-'); return isoDay(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
+    function hxDiff(a, b) { const pa = a.split('-'), pb = b.split('-'); return Math.round((new Date(+pb[0], +pb[1] - 1, +pb[2]) - new Date(+pa[0], +pa[1] - 1, +pa[2])) / 864e5); }
+    function hxCfg(c) { const s = hx().cares[c.id] || {}; return { on: typeof s.on === 'boolean' ? s.on : c.on, every: s.every > 0 ? s.every : c.every }; }
+    function hxDates(c) { return c.stage ? hairLogList().filter(e => e.stage === c.stage).map(e => e.date) : hx().carelog.filter(e => e && e.care === c.id && e.date).map(e => e.date); }
+    function hxState(c) {
+      const hoje = isoDay(new Date()), ds = hxDates(c).sort(), cfg = hxCfg(c), last = ds.length ? ds[ds.length - 1] : '';
+      if (!last) return { last: '', every: cfg.every, tone: 'none', txt: 'Sem registro ainda' };
+      const next = hxAdd(last, cfg.every), d = hxDiff(hoje, next);
+      return { last, next, every: cfg.every, d, tone: d < 0 ? 'late' : d <= 1 ? 'soon' : 'ok', txt: d < 0 ? 'Atrasado ' + (-d) + (d === -1 ? ' dia' : ' dias') : d === 0 ? 'É hoje' : d === 1 ? 'Amanhã' : 'Em ' + d + ' dias' };
+    }
+    function hairSetTab(k) { hairTab = k; hairMsg = ''; renderScreen(); }
+    function hairCareToggle(id) { const c = HAIR_CARES.find(x => x.id === id), cfg = hxCfg(c); hx().cares[id] = { on: !cfg.on, every: cfg.every }; hxSave(); renderScreen(); }
+    function hairCareEvery(id, v) { const n = parseInt(v, 10); if (!(n >= 1 && n <= 365)) { hairMsg = 'O intervalo deve ficar entre 1 e 365 dias.'; renderScreen(); return; } const c = HAIR_CARES.find(x => x.id === id); hx().cares[id] = { on: hxCfg(c).on, every: n }; hairMsg = ''; hxSave(); renderScreen(); }
+    function hairCareLog(id, iso, on) {
+      const c = HAIR_CARES.find(x => x.id === id);
+      if (c.stage) { const log = hairLogList(), i = log.findIndex(e => e.date === iso && e.stage === c.stage); if (on && i < 0) saveHairLog(log.concat({ date: iso, stage: c.stage })); else if (!on && i >= 0) saveHairLog(log.filter((e, j) => j !== i)); }
+      else { const h = hx(), i = h.carelog.findIndex(e => e.care === id && e.date === iso); if (on && i < 0) h.carelog.push({ date: iso, care: id }); else if (!on && i >= 0) h.carelog.splice(i, 1); h.carelog = h.carelog.slice(-500); hxSave(); }
+    }
+    function hairCareDone(id) { const hoje = isoDay(new Date()), c = HAIR_CARES.find(x => x.id === id); hairCareLog(id, hoje, !hxDates(c).includes(hoje)); renderScreen(); }
+    function hairCareLast(id, v) { if (!validIsoDate(v) || v > isoDay(new Date())) { hairMsg = 'Escolha uma data válida que não seja futura.'; renderScreen(); return; } hairCareLog(id, v, true); hairMsg = ''; renderScreen(); }
+    function hairWashDay(i) { const w = hx().wash, k = w.days.indexOf(i); if (k >= 0) w.days.splice(k, 1); else w.days.push(i); w.days.sort(); hxSave(); renderScreen(); }
+    function hairWashToday() { const w = hx().wash, hoje = isoDay(new Date()), k = w.log.indexOf(hoje); if (k >= 0) w.log.splice(k, 1); else w.log.push(hoje); w.log.sort(); w.log = w.log.slice(-400); hxSave(); renderScreen(); }
+    function hairProf(kind, v) { const p = hx().profile; if (kind === 'tipo' || kind === 'poros') p[kind] = p[kind] === v ? '' : v; else { const a = p[kind], i = a.indexOf(v); if (v === 'Nenhuma') { p[kind] = i >= 0 ? [] : ['Nenhuma']; } else { if (a.includes('Nenhuma')) a.splice(a.indexOf('Nenhuma'), 1); if (i >= 0) a.splice(i, 1); else a.push(v); } } hxSave(); renderScreen(); }
+    function hairProdSave() { const el = document.getElementById('hair-prod'); hx().profile.prod = el ? el.value.slice(0, 600) : ''; hairProd = null; hxSave(); hairMsg = 'Salvo.'; renderScreen(); }
+    function hxPill(tone, txt) { const st = tone === 'late' ? 'background:#FBE9E8;color:#B3413F' : tone === 'soon' ? 'background:rgba(198,164,103,.22);color:#8C6D36' : tone === 'ok' ? 'background:#E4F1E9;color:#3F7C55' : ''; return '<span class="dx-badge" style="' + st + '">' + txt + '</span>'; }
+    function hairCuidadosHtml() {
+      const hoje = isoDay(new Date());
+      return '<div class="dx-card"><p class="dx-muted" style="margin-bottom:6px">Intervalos iniciais são comuns em cronogramas capilares, mas são só um ponto de partida: ajuste ao seu cabelo. O app apenas organiza as datas.</p><p class="dx-msg" role="status" aria-live="polite">' + esc(hairMsg) + '</p>' +
+        HAIR_CARES.map(c => {
+          const cfg = hxCfg(c), st = hxState(c), feitoHoje = hxDates(c).includes(hoje);
+          return '<div class="dx-entry"><div class="dx-head" style="margin-bottom:6px"><div><b style="font-size:15px">' + c.name + '</b><p class="dx-muted">' + (cfg.on ? (st.last ? 'Última vez: ' + fmtDMY(st.last) + ' · próxima: ' + fmtDMY(st.next) : 'Registre a última vez para calcular a próxima') : 'Desligado') + '</p></div>' + (cfg.on ? hxPill(st.tone, st.txt) : '') + '</div>' +
+            '<div class="dx-flex"><button type="button" class="dx-sel" aria-pressed="' + cfg.on + '" onclick="hairCareToggle(\'' + c.id + '\')">' + (cfg.on ? 'Ligado' : 'Ligar') + '</button>' +
+            (cfg.on ? '<button type="button" class="dx-btn sm' + (feitoHoje ? '' : '') + '" onclick="hairCareDone(\'' + c.id + '\')">' + (feitoHoje ? 'Feito hoje · desfazer' : 'Fiz hoje') + '</button>' +
+              '<label style="display:inline-flex;gap:6px;align-items:center;font-size:12px">A cada <input type="number" min="1" max="365" value="' + cfg.every + '" class="dx-in" style="width:72px;padding:6px 8px" onchange="hairCareEvery(\'' + c.id + '\',this.value)" aria-label="Intervalo em dias de ' + c.name + '"> dias</label>' +
+              '<label style="display:inline-flex;gap:6px;align-items:center;font-size:12px">Última vez <input type="date" max="' + hoje + '" value="' + (st.last || '') + '" class="dx-in" style="width:auto;padding:6px 8px" onchange="hairCareLast(\'' + c.id + '\',this.value)" aria-label="Data da última vez de ' + c.name + '"></label>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }
+    function hairLavagemHtml() {
+      const w = hx().wash, hoje = isoDay(new Date()), idx = todayIdx(), keys = weekKeys(0), lavou = w.log.includes(hoje), planejado = w.days.includes(idx);
+      const last = w.log.length ? w.log[w.log.length - 1] : '', desde = last ? hxDiff(last, hoje) : null;
+      const semana = keys.filter(k => w.log.includes(k)).length;
+      let media = '';
+      if (w.log.length >= 3) { const ult = w.log.slice(-8); const dif = []; for (let i = 1; i < ult.length; i++) dif.push(hxDiff(ult[i - 1], ult[i])); media = (dif.reduce((a, b) => a + b, 0) / dif.length).toFixed(1).replace('.', ','); }
+      const semanas = []; for (let i = 7; i >= 0; i--) { const k = weekKeys(-i); semanas.push(k.filter(d => w.log.includes(d)).length); }
+      const mx = Math.max(1, ...semanas);
+      return '<div class="dx-card"><h3 style="font-family:Fraunces,serif;font-size:18px;font-weight:600">Dias de lavagem</h3><p class="dx-muted" style="margin:4px 0 10px">Escolha os dias da semana em que costuma lavar. Toque de novo para tirar.</p><div class="dx-flex">' + WD.map((n, i) => '<button type="button" class="dx-sel" aria-pressed="' + w.days.includes(i) + '" onclick="hairWashDay(' + i + ')">' + n + '</button>').join('') + '</div>' +
+        '<div class="dx-tiles2" style="margin-top:14px"><div class="dx-stat"><small>Hoje</small><strong style="font-size:16px">' + (lavou ? 'Lavou' : planejado ? 'Dia de lavar' : 'Sem lavagem') + '</strong></div><div class="dx-stat"><small>Última lavagem</small><strong style="font-size:16px">' + (last ? fmtDM(last) : '—') + '</strong><em>' + (desde == null ? 'sem registro' : desde === 0 ? 'hoje' : 'há ' + desde + (desde === 1 ? ' dia' : ' dias')) + '</em></div><div class="dx-stat"><small>Nesta semana</small><strong style="font-size:16px">' + semana + (w.days.length ? ' de ' + w.days.length : '') + '</strong></div><div class="dx-stat"><small>Intervalo médio</small><strong style="font-size:16px">' + (media ? media + ' dias' : '—') + '</strong><em>' + (media ? 'últimas lavagens' : 'precisa de 3 registros') + '</em></div></div>' +
+        '<div class="dx-flex" style="margin-top:14px"><button type="button" class="dx-btn" onclick="hairWashToday()">' + (lavou ? 'Lavei hoje · desfazer' : 'Lavei hoje') + '</button></div>' +
+        '<p class="dx-lbl">Lavagens por semana (últimas 8)</p><svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:70px" role="img" aria-label="Lavagens por semana">' + semanas.map((n, i) => { const h = n ? Math.max(3, n / mx * 34) : 1.5; return '<rect x="' + (i * 12.5 + 2) + '" y="' + (38 - h) + '" width="8.5" height="' + h + '" rx="1.5" fill="' + (n ? 'var(--primary)' : 'var(--ste-soft)') + '"><title>' + n + ' lavagem(ns)</title></rect>'; }).join('') + '</svg></div>';
+    }
+    function hairPerfilHtml() {
+      const p = hx().profile, chips = (kind, lista, multi) => '<div class="dx-flex">' + lista.map(v => '<button type="button" class="dx-sel" aria-pressed="' + (multi ? p[kind].includes(v) : p[kind] === v) + '" onclick="hairProf(\'' + kind + '\',\'' + v.replace(/'/g, "\\'") + '\')">' + v + '</button>').join('') + '</div>';
+      return '<div class="dx-card"><h3 style="font-family:Fraunces,serif;font-size:18px;font-weight:600">Meu cabelo</h3><p class="dx-muted" style="margin:4px 0 0">Suas anotações. O app não indica produtos nem tratamentos.</p>' +
+        '<span class="dx-lbl">Tipo</span>' + chips('tipo', HAIR_TIPOS, false) + '<span class="dx-lbl">Porosidade</span>' + chips('poros', HAIR_POROS, false) + '<span class="dx-lbl">Química no cabelo</span>' + chips('quim', HAIR_QUIM, true) + '<span class="dx-lbl">Objetivos</span>' + chips('obj', HAIR_OBJ, true) +
+        '<label class="dx-lbl" for="hair-prod">Produtos que uso e observações</label><textarea id="hair-prod" class="dx-in" maxlength="600" style="min-height:96px" placeholder="Ex.: máscara tal na hidratação, óleo nas pontas..." oninput="hairProd=this.value">' + esc(hairProd == null ? p.prod : hairProd) + '</textarea>' +
+        '<div class="dx-flex" style="margin-top:10px"><button type="button" class="dx-btn" onclick="hairProdSave()">Salvar anotações</button></div><p class="dx-msg" style="color:#3F7C55" role="status" aria-live="polite">' + esc(hairMsg) + '</p></div>';
+    }
+    function hairModuleHtml() {
+      const tabs = [['semana', 'Semana'], ['cuidados', 'Próximos cuidados'], ['lavagem', 'Lavagem'], ['perfil', 'Meu cabelo']];
+      const atras = HAIR_CARES.filter(c => hxCfg(c).on && hxState(c).tone === 'late').map(c => c.name);
+      const planHoje = hairPlan()[todayIdx()];
+      const resumo = '<p class="dx-muted" style="margin:2px 0 10px">' + (planHoje ? 'Hoje no plano: <b>' + planHoje + '</b>. ' : 'Hoje não tem etapa no plano. ') + (atras.length ? 'Atrasados: <b>' + atras.join(', ') + '</b>.' : 'Nenhum cuidado atrasado.') + '</p>';
+      const corpo = hairTab === 'cuidados' ? hairCuidadosHtml() : hairTab === 'lavagem' ? hairLavagemHtml() : hairTab === 'perfil' ? hairPerfilHtml() : hairCardHtml().replace('>Cronograma Capilar</h2>', '>Plano da semana</h2>').replace('md:col-span-2 custom-card', 'custom-card');
+      return '<div class="md:col-span-2" id="hair-mod"><div class="dx-card" style="margin-bottom:14px"><h2>Cronograma Capilar</h2>' + resumo + '<div class="dx-seg scroll" role="tablist" aria-label="Seções do cronograma capilar" style="margin-bottom:0">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (hairTab === t[0]) + '" class="' + (hairTab === t[0] ? 'on' : '') + '" onclick="hairSetTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div></div>' + corpo + '</div>';
+    }
+    // ================= Signos & Lua completo =================
+    const SG_INFO = [
+      ['Carneiro', 'Yang'], ['Touro', 'Yin'], ['Gêmeos', 'Yang'], ['Caranguejo', 'Yin'], ['Leão', 'Yang'], ['Donzela', 'Yin'],
+      ['Balança', 'Yang'], ['Escorpião', 'Yin'], ['Arqueiro', 'Yang'], ['Cabra-marinha', 'Yin'], ['Aguadeiro', 'Yang'], ['Peixes', 'Yin']
+    ];
+    const SG_CHIN = ['Rato', 'Boi', 'Tigre', 'Coelho', 'Dragão', 'Serpente', 'Cavalo', 'Cabra', 'Macaco', 'Galo', 'Cão', 'Porco'];
+    const SG_CHIN_EL = ['Metal', 'Metal', 'Água', 'Água', 'Madeira', 'Madeira', 'Fogo', 'Fogo', 'Terra', 'Terra'];
+    let sgSel = -1;
+    function moonLonDeg(ms) {
+      const r = Math.PI / 180, jd = ms / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
+      const Lp = 218.3164477 + 481267.88123421 * T, D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T, Mp = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T;
+      const lon = Lp + 6.288774 * Math.sin(Mp * r) + 1.274027 * Math.sin((2 * D - Mp) * r) + 0.658314 * Math.sin(2 * D * r) + 0.213618 * Math.sin(2 * Mp * r) - 0.185116 * Math.sin(M * r) - 0.114332 * Math.sin(2 * F * r) + 0.058793 * Math.sin((2 * D - 2 * Mp) * r) + 0.057066 * Math.sin((2 * D - M - Mp) * r) + 0.053322 * Math.sin((2 * D + Mp) * r) + 0.045758 * Math.sin((2 * D - M) * r) - 0.040923 * Math.sin((M - Mp) * r) - 0.03472 * Math.sin(D * r) - 0.030383 * Math.sin((M + Mp) * r);
+      return ((lon % 360) + 360) % 360;
+    }
+    function moonSignIdx(ms) { return Math.floor(moonLonDeg(ms) / 30) % 12; }
+    function moonNextIngress(ms) { const a = moonSignIdx(ms); for (let t = ms; t < ms + 4 * 86400000; t += 20 * 60000) if (moonSignIdx(t) !== a) return { idx: moonSignIdx(t), ms: t }; return null; }
+    function sgSunSpan(i, now) {
+      const y = now.getFullYear(), mk = (k, yy) => new Date(yy, SG[k][1] - 1, SG[k][2]);
+      let ini = mk(i, y); if (ini > now) ini = mk(i, y - 1);
+      let fim = mk((i + 1) % 12, ini.getFullYear()); if (fim <= ini) fim = mk((i + 1) % 12, ini.getFullYear() + 1);
+      const dia = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - ini) / 864e5) + 1, tot = Math.round((fim - ini) / 864e5);
+      return { dia, tot, fim };
+    }
+    function sgSetMe() {
+      const g = id => (document.getElementById(id) || {}).value || '', d = +g('sg-d'), m = +g('sg-m'), y = +g('sg-y'), h = g('sg-h'), msg = document.getElementById('sg-msg');
+      if (!pdValidMD(m, d)) { if (msg) msg.textContent = 'Escolha um dia e um mês que existam.'; return; }
+      if (y && (y < 1900 || y > +isoDay(new Date()).slice(0, 4))) { if (msg) msg.textContent = 'Ano de nascimento inválido.'; return; }
+      if (h && !/^\d{2}:\d{2}$/.test(h)) { if (msg) msg.textContent = 'Hora inválida.'; return; }
+      sgData.me = { d, m }; if (y) sgData.me.y = y; if (h) sgData.me.h = h;
+      sgSave(); renderScreen();
+    }
+    function sgPick(i) { sgSel = sgSel === i ? -1 : i; renderScreen(); }
+    function sgMoonNatal(me) {
+      if (!me.y) return null;
+      const T = me.h ? me.h.split(':').map(Number) : [12, 0], at = hh => Date.UTC(me.y, me.m - 1, me.d, hh[0] + 3, hh[1]);
+      const idx = moonSignIdx(at(T));
+      if (me.h) return { idx, certo: true };
+      const a = moonSignIdx(at([0, 0])), b = moonSignIdx(at([23, 59]));
+      return { idx, certo: a === b, alt: a !== b ? [a, b] : null };
+    }
+    function sgChinese(me) {
+      if (!me.y) return null;
+      const antes = me.m === 1 && me.d < 21, meio = (me.m === 1 && me.d >= 21) || (me.m === 2 && me.d <= 20), ano = antes ? me.y - 1 : me.y;
+      const an = y => SG_CHIN[((y - 4) % 12 + 12) % 12] + ' de ' + SG_CHIN_EL[((y % 10) + 10) % 10];
+      return meio ? { amb: true, a: an(me.y - 1), b: an(me.y) } : { amb: false, t: an(ano) };
+    }
+    function sgDetailHtml(i) {
+      const x = SG[i], inf = SG_INFO[i], mesmo = [], bem = [], ajus = [];
+      SG.forEach((y, j) => { if (j === i) return; const af = sgAfin(i, j); (af.t === 'Alta afinidade' ? mesmo : af.t === 'Combinam bem' ? bem : ajus).push(y[0]); });
+      const gente = pdData.people.filter(p => p.bm && sgIdx(p.bm, p.bd) === i).map(p => esc(p.name));
+      return '<div class="dx-stat" style="margin-top:12px;border-color:' + SG_COL[x[3]] + '"><strong style="color:' + SG_COL[x[3]] + '">' + x[0] + '</strong><p class="dx-muted" style="margin:4px 0 8px">' + pad2(x[2]) + '/' + pad2(x[1]) + ' a ' + sgFim(i) + '</p>' +
+        '<div class="dx-flex" style="margin-bottom:8px"><span class="dx-badge">' + x[3] + '</span><span class="dx-badge">' + x[4] + '</span><span class="dx-badge">' + inf[1] + '</span><span class="dx-badge gold">Símbolo: ' + inf[0] + '</span></div>' +
+        '<p style="font-size:13px;line-height:1.5"><b>Regente:</b> ' + x[5] + '<br><b>Palavras-chave da tradição:</b> ' + x[6] + '</p>' +
+        '<p class="dx-lbl">Afinidades clássicas (regra dos elementos)</p><p style="font-size:12.5px;line-height:1.6"><b>Mesmo elemento:</b> ' + (mesmo.join(', ') || '—') + '<br><b>Combinam bem:</b> ' + bem.join(', ') + '<br><b>Pedem ajustes:</b> ' + ajus.join(', ') + '</p>' +
+        '<p class="dx-lbl">Pessoas deste signo</p><p style="font-size:13px">' + (gente.length ? gente.join(', ') : 'Ninguém cadastrado em Pessoas & Datas.') + '</p></div>';
+    }
+    function sgMoonMonth(now) {
+      const y = now.getFullYear(), m = now.getMonth(), dim = new Date(y, m + 1, 0).getDate(), first = (new Date(y, m, 1).getDay() + 6) % 7, hoje = now.getDate();
+      let c = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(d => '<div class="dow">' + d + '</div>').join('');
+      for (let i = 0; i < first; i++) c += '<div></div>';
+      for (let d = 1; d <= dim; d++) { const age = moonAge(new Date(y, m, d, 12).getTime()); c += '<div style="text-align:center;padding:3px 0;border-radius:12px;' + (d === hoje ? 'outline:2px solid var(--primary)' : '') + '"><div style="width:26px;margin:0 auto;color:var(--text-main)" title="' + moonInfo(new Date(y, m, d, 12).getTime()).nome + '">' + moonSvg(age) + '</div><span style="font-size:11px;font-weight:700">' + d + '</span></div>'; }
+      return '<div class="dx-cal" style="gap:2px">' + c + '</div>';
+    }
+    function renderSignos(container) {
+      const now = new Date(), ms = now.getTime(), mo = moonInfo(ms), sol = sgIdx(now.getMonth() + 1, now.getDate()), me = sgData.me ? sgIdx(sgData.me.m, sgData.me.d) : -1;
+      const fm = x => fmtDM(isoDay(new Date(x))), span = sgSunSpan(sol, now), luaI = moonSignIdx(ms), ing = moonNextIngress(ms);
+      const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      let meu;
+      if (me < 0) meu = '<p class="dx-muted" style="margin-bottom:10px">Informe seu nascimento uma vez só. Dia e mês dão o signo solar; ano e hora (opcionais) liberam a Lua natal e o signo chinês.</p><div class="dx-two"><div><label class="dx-lbl" for="sg-d" style="margin-top:0">Dia</label><input id="sg-d" class="dx-in" type="number" min="1" max="31"></div><div><label class="dx-lbl" for="sg-m" style="margin-top:0">Mês</label><select id="sg-m" class="dx-in">' + PD_MESES.map((x, i) => '<option value="' + (i + 1) + '">' + x + '</option>').join('') + '</select></div></div><div class="dx-two"><div><label class="dx-lbl" for="sg-y">Ano (opcional)</label><input id="sg-y" class="dx-in" type="number" min="1900"></div><div><label class="dx-lbl" for="sg-h">Hora (opcional)</label><input id="sg-h" class="dx-in" type="time"></div></div><p id="sg-msg" class="dx-msg" aria-live="polite"></p><button type="button" class="dx-btn" onclick="sgSetMe()">Calcular</button>';
+      else {
+        const x = SG[me], mn = sgMoonNatal(sgData.me), ch = sgChinese(sgData.me);
+        meu = sgWheel(me) + '<h2 style="text-align:center;margin-top:8px;font-size:26px;color:' + SG_COL[x[3]] + '">' + x[0] + '</h2><p class="dx-muted" style="text-align:center;margin-bottom:8px">' + pad2(x[2]) + '/' + pad2(x[1]) + ' a ' + sgFim(me) + ' · ' + x[3] + ' · ' + x[4] + ' · regente ' + x[5] + '</p>' +
+          '<div class="dx-tiles2" style="margin:10px 0"><div class="dx-stat"><small>Sol</small><strong style="font-size:17px">' + x[0] + '</strong></div><div class="dx-stat"><small>Lua natal</small><strong style="font-size:17px">' + (mn ? (mn.certo ? SG[mn.idx][0] : SG[mn.idx][0] + '?') : '—') + '</strong><em>' + (mn ? (mn.certo ? (sgData.me.h ? 'pela hora informada' : 'o dia inteiro') : 'pode ser ' + SG[mn.alt[0]][0] + ' ou ' + SG[mn.alt[1]][0] + ': informe a hora') : 'informe o ano') + '</em></div><div class="dx-stat"><small>Signo chinês</small><strong style="font-size:17px">' + (ch ? (ch.amb ? 'Depende' : ch.t) : '—') + '</strong><em>' + (ch ? (ch.amb ? ch.a + ' ou ' + ch.b + ' (conforme o Ano Novo Chinês)' : '') : 'informe o ano') + '</em></div><div class="dx-stat"><small>Ascendente</small><strong style="font-size:17px">—</strong><em>precisa de hora e local de nascimento; ainda não calculado</em></div></div>' +
+          '<p class="dx-muted" style="text-align:center;margin-bottom:8px">Palavras-chave da tradição: <b>' + x[6] + '</b></p><div class="dx-flex" style="justify-content:center"><button type="button" class="dx-btn sm ghost" onclick="sgClear()">Trocar dados</button></div>';
+      }
+      const fases = [['Lua nova', 0], ['Quarto crescente', MOON_SYN / 4], ['Lua cheia', MOON_SYN / 2], ['Quarto minguante', MOON_SYN * 3 / 4]].map(f => [f[0], ms + (((f[1] - mo.age) % MOON_SYN + MOON_SYN) % MOON_SYN) * 86400000]).sort((a, b) => a[1] - b[1]);
+      const cont = {}; pdData.people.filter(p => p.bm).forEach(p => { const e = SG[sgIdx(p.bm, p.bd)][3]; cont[e] = (cont[e] || 0) + 1; }); const totEl = Object.values(cont).reduce((a, b) => a + b, 0);
+      const pessoas = pdData.people.filter(p => p.bm).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(p => { const i = sgIdx(p.bm, p.bd), af = me >= 0 ? sgAfin(me, i) : null; return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border-color);font-size:13px"><span><b>' + esc(p.name) + '</b> · ' + SG[i][0] + ' <span class="dx-muted">' + SG[i][3] + '</span></span>' + (af ? '<span class="dx-muted" style="text-align:right">' + af.t + '</span>' : '') + '</div>'; }).join('');
+      container.innerHTML = '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Vida</p><h1 class="font-serif-display text-3xl font-bold">Signos & Lua</h1><p class="text-xs md:text-sm text-[#8B7D95]">Calculado pela data de nascimento e pelo calendário. Nada aqui é inventado nem previsão do seu dia.</p></header><div class="dx-grid">' +
+        '<section class="dx-card"><div class="dx-head"><h2>Meu mapa</h2></div>' + meu + '</section>' +
+        '<section class="dx-card"><div class="dx-head"><h2>Céu de hoje</h2></div><div class="dx-tiles2" style="grid-template-columns:1fr 1fr"><div class="dx-stat"><small>Sol em</small><strong style="font-size:17px;color:' + SG_COL[SG[sol][3]] + '">' + SG[sol][0] + '</strong><em>dia ' + span.dia + ' de ' + span.tot + ' · muda em ' + fmtDM(isoDay(span.fim)) + '</em></div><div class="dx-stat"><small>Lua em</small><strong style="font-size:17px;color:' + SG_COL[SG[luaI][3]] + '">' + SG[luaI][0] + '</strong><em>' + (ing ? 'muda para ' + SG[ing.idx][0] + ' em ' + fm(ing.ms) + ' às ' + hhmm(ing.ms) : '') + '</em></div></div>' +
+        '<div style="display:flex;align-items:center;gap:16px;margin-top:14px"><div style="width:84px;color:var(--text-main)">' + moonSvg(mo.age) + '</div><div><p style="font-size:19px;font-weight:700;font-family:Fraunces,serif">' + mo.nome + '</p><p class="dx-muted">Iluminação ≈ ' + Math.round(mo.f * 100) + '% · ' + Math.round(mo.age) + ' dias desde a nova</p></div></div>' +
+        '<p class="dx-lbl">Próximas fases (aproximadas, até 1 dia de diferença)</p>' + fases.map(f => '<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0"><span>' + f[0] + '</span><b>' + fm(f[1]) + '</b></div>').join('') + '</section>' +
+        '<section class="dx-card dx-span2"><div class="dx-head"><h2>Calendário da Lua · ' + PT_MESES[now.getMonth()] + '</h2></div>' + sgMoonMonth(now) + '</section>' +
+        '<section class="dx-card dx-span2"><div class="dx-head"><h2>Todos os signos</h2></div><div class="dx-flex">' + SG.map((x, i) => '<button type="button" class="dx-sel" aria-pressed="' + (sgSel === i) + '" style="border-color:' + SG_COL[x[3]] + '" onclick="sgPick(' + i + ')">' + x[0] + '</button>').join('') + '</div>' + (sgSel >= 0 ? sgDetailHtml(sgSel) : '<p class="dx-empty">Toque num signo para ver datas, elemento, regente e afinidades.</p>') + '</section>' +
+        '<section class="dx-card dx-span2"><div class="dx-head"><h2>Pessoas e afinidade</h2></div>' + (pessoas ? pessoas + (totEl ? '<p class="dx-lbl">Elementos entre as pessoas cadastradas</p><div class="dx-flex">' + ['Fogo', 'Terra', 'Ar', 'Água'].map(e => '<span class="dx-badge" style="background:' + SG_COL[e] + '22;color:' + SG_COL[e] + '">' + e + ': ' + (cont[e] || 0) + '</span>').join('') + '</div>' : '') : '<p class="dx-empty">Cadastre aniversários em Pessoas & Datas e o signo de cada pessoa aparece aqui sozinho.</p>') + '</section></div>' +
+        '<p class="dx-muted" style="margin:16px 4px">Astrologia é uma tradição simbólica, sem comprovação científica. Sol e fases da Lua seguem o calendário; o signo da Lua usa cálculo astronômico aproximado, e a afinidade segue só a regra clássica dos elementos. Quem nasce nos dias de troca de signo pode ser de um signo ou do outro, dependendo do horário e do ano.</p>';
     }
     hydrateIcons();
     initTheme();
@@ -7853,7 +8208,7 @@
       qcClose(); qcToast('Guardado em ' + QC_DESTS[d]); renderScreen();
     }
     (function qcFab() {
-      const mk = () => { if (document.getElementById('qc-fab')) return; const b = document.createElement('button'); b.id = 'qc-fab'; b.type = 'button'; b.className = 'qc-fab'; b.setAttribute('aria-label', 'Captura rápida'); b.innerHTML = ico('plus', 24, '', 2.2); b.onclick = qcOpen; document.body.appendChild(b); };
+      const mk = () => { if (document.getElementById('qc-fab')) return; const b = document.createElement('button'); b.id = 'qc-fab'; b.type = 'button'; b.className = 'qc-fab'; b.setAttribute('aria-label', 'Acesso rápido'); b.innerHTML = ico('plus', 24, '', 2.2); b.onclick = fabOpen; document.body.appendChild(b); };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mk); else mk();
     })();
 
