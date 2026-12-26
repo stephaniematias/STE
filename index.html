@@ -586,6 +586,33 @@
     .dx-stat small { display: block; font: 700 10px 'Manrope', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
     .dx-stat strong { display: block; font-family: 'Fraunces', serif; font-size: 22px; margin-top: 4px; }
     .dx-stat em { font-style: normal; font-size: 11px; color: var(--text-muted); }
+    /* ---- Signos & Lua: cartão "céu da noite" ---- */
+    .dx-card.sg-sky { position: relative; overflow: hidden; isolation: isolate; color: #EDE9FF; border: 1px solid rgba(120, 150, 255, .45); background: radial-gradient(130% 80% at 50% -10%, #26357c 0%, #161d52 40%, #0a0d2a 100%); box-shadow: 0 0 0 1px rgba(80, 100, 255, .12), 0 20px 50px -22px rgba(70, 90, 240, .75); }
+    .dx-card.sg-sky { --text-main: #EDE9FF; --text-muted: #B3BBEA; --border-color: rgba(150, 165, 255, .30); --ste-soft: rgba(255, 255, 255, .10); --ste-soft2: rgba(255, 255, 255, .06); --card-bg: rgba(255, 255, 255, .07); --primary-deep: #DCE2FF; }
+    .sg-sky .sg-in { position: relative; z-index: 2; }
+    .sg-sky .sg-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .sg-sky .sg-layer i { position: absolute; border-radius: 50%; background: #fff; opacity: .8; animation: sgTw 3.2s ease-in-out infinite; }
+    @keyframes sgTw { 0%, 100% { opacity: .15; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.25); } }
+    .sg-shoot { position: absolute; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(190, 205, 255, .9)); transform: rotate(32deg); opacity: 0; animation: sgShoot 7s linear infinite; }
+    .sg-shoot::after { content: ''; position: absolute; right: -2px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(190, 205, 255, .9); animation: sgPulse 1.1s ease-in-out infinite; }
+    @keyframes sgShoot { 0% { opacity: 0; transform: translate(0, 0) rotate(32deg); } 4% { opacity: 1; } 22% { opacity: 1; } 30% { opacity: 0; transform: translate(260px, 162px) rotate(32deg); } 100% { opacity: 0; transform: translate(260px, 162px) rotate(32deg); } }
+    @keyframes sgPulse { 0%, 100% { transform: scale(.8); box-shadow: 0 0 6px 2px rgba(190, 205, 255, .7); } 50% { transform: scale(1.3); box-shadow: 0 0 14px 5px rgba(210, 220, 255, 1); } }
+    @media (prefers-reduced-motion: reduce) { .sg-sky .sg-layer i, .sg-shoot::after { animation: none; } .sg-shoot { display: none; } }
+    .sg-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
+    .sg-chip { border-radius: 18px; padding: 10px 6px; text-align: center; border: 1px solid; min-width: 0; }
+    .sg-chip small { display: block; font: 600 12px 'Manrope', sans-serif; color: #B9C3F5; }
+    .sg-chip strong { display: block; font: 700 17px 'Manrope', sans-serif; color: #fff; margin-top: 2px; overflow-wrap: anywhere; }
+    .sg-chip em { display: block; font: 500 10.5px 'Manrope', sans-serif; font-style: normal; color: #AEB6E8; margin-top: 2px; }
+    .sg-chip.sol { background: rgba(70, 105, 200, .28); border-color: rgba(100, 135, 235, .7); }
+    .sg-chip.lua, .sg-chip.asc { background: rgba(170, 65, 95, .28); border-color: rgba(205, 95, 120, .7); }
+    .sg-kw { text-align: center; font-size: 13px; line-height: 1.5; color: #C9D0FA; margin: 0 0 6px; }
+    .sg-sky h2, .sg-sky .dx-stat strong { color: #fff; }
+    .sg-sky .dx-muted, .sg-sky .dx-stat small, .sg-sky .dx-stat em, .sg-sky .dx-lbl { color: #AEB6E8; }
+    .sg-sky .dx-stat { background: rgba(255, 255, 255, .06); border-color: rgba(150, 165, 255, .28); }
+    .sg-sky .dx-in { background: rgba(255, 255, 255, .08); border-color: rgba(150, 165, 255, .35); color: #fff; }
+    .sg-sky select.dx-in option, .sg-sky select.dx-in optgroup { color: #111; background: #fff; }
+    .sg-sky .dx-btn.ghost { color: #DCE2FF; border-color: rgba(150, 165, 255, .5); }
+    .sg-sky .dx-msg { color: #FFA3A3; }
     .dx-pstage { display: flex; gap: 3px; margin: 6px 0 2px; }
     .dx-pstage i { flex: 1; height: 5px; border-radius: 5px; background: var(--ste-soft); }
     .dx-pstage i.on { background: var(--primary); }
@@ -692,6 +719,40 @@
     </div>
   </header>
 
+  <!-- Lua realista: desenhos compartilhados (mares, crateras, sombra suave) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="mnBase" cx="40%" cy="38%" r="72%"><stop offset="0" stop-color="#f8f3e6"/><stop offset=".55" stop-color="#e6dfcd"/><stop offset="1" stop-color="#b3ab98"/></radialGradient>
+      <radialGradient id="mnLimb" cx="50%" cy="50%" r="50%"><stop offset=".74" stop-color="#2a2618" stop-opacity="0"/><stop offset="1" stop-color="#2a2618" stop-opacity=".5"/></radialGradient>
+      <filter id="mnBlurM" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <filter id="mnBlurT" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+      <filter id="mnGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>
+      <clipPath id="mnClip"><circle cx="55" cy="55" r="46"/></clipPath>
+      <g id="mnSurface" clip-path="url(#mnClip)">
+        <circle cx="55" cy="55" r="46" fill="url(#mnBase)"/>
+        <g fill="#7f7a6b" filter="url(#mnBlurM)">
+          <ellipse cx="46" cy="33" rx="14" ry="10" opacity=".50" transform="rotate(-18 46 33)"/>
+          <ellipse cx="64" cy="37" rx="7.5" ry="6.5" opacity=".52"/>
+          <ellipse cx="72" cy="52" rx="10.5" ry="7" opacity=".48" transform="rotate(12 72 52)"/>
+          <ellipse cx="86" cy="45" rx="5" ry="4" opacity=".50"/>
+          <ellipse cx="27" cy="55" rx="12" ry="21" opacity=".42" transform="rotate(-8 27 55)"/>
+          <ellipse cx="41" cy="73" rx="9" ry="6.5" opacity=".42"/>
+          <ellipse cx="27" cy="73" rx="5" ry="5.5" opacity=".38"/>
+          <ellipse cx="79" cy="68" rx="4.5" ry="7" opacity=".36"/>
+          <ellipse cx="55" cy="55" rx="5" ry="3.4" opacity=".34"/>
+          <ellipse cx="60" cy="24" rx="9" ry="4" opacity=".28"/>
+        </g>
+        <g stroke="#fff" stroke-opacity=".20" stroke-width=".7" fill="none"><path d="M52 90 L38 62 M52 90 L66 60 M52 90 L52 64 M52 90 L80 74 M52 90 L24 80"/></g>
+        <g fill="#fff"><circle cx="52" cy="90" r="2.3" opacity=".75"/><circle cx="40" cy="50" r="2.6" opacity=".6"/><circle cx="30" cy="47" r="1.6" opacity=".6"/><circle cx="22" cy="42" r="1.5" opacity=".8"/></g>
+        <g fill="none" stroke="#6f6a5c" stroke-opacity=".38" stroke-width=".7">
+          <circle cx="52" cy="90" r="3"/><circle cx="40" cy="50" r="3.4"/><circle cx="62" cy="76" r="2.6"/><circle cx="72" cy="86" r="2"/><circle cx="84" cy="60" r="2.2"/>
+          <circle cx="18" cy="62" r="2.4"/><circle cx="33" cy="30" r="2"/><circle cx="76" cy="26" r="1.8"/><circle cx="50" cy="16" r="1.6"/><circle cx="62" cy="64" r="1.7"/>
+          <circle cx="46" cy="44" r="1.3"/><circle cx="88" cy="70" r="1.6"/><circle cx="30" cy="88" r="1.8"/><circle cx="14" cy="48" r="1.4"/>
+        </g>
+        <circle cx="55" cy="55" r="46" fill="url(#mnLimb)"/>
+      </g>
+    </defs>
+  </svg>
   <!-- CONTEÚDO -->
   <main class="dx-main" id="main-screen-container"></main>
 
@@ -5800,9 +5861,15 @@
       return { age, f, nome: n[k], proxNova, proxCheia };
     }
     function moonSvg(age) {
+      // Lua realista (mares e crateras). Vista do Brasil: imagem girada 180° e crescente com a luz à esquerda.
       const r = 46, cx = 55, cy = 55, a = age > MOON_SYN / 2 ? MOON_SYN - age : age, c = Math.cos(2 * Math.PI * a / MOON_SYN), rx = Math.abs(c) * r;
       const lit = 'M' + cx + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + (cy + r) + ' A' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + (c > 0 ? 0 : 1) + ' ' + cx + ' ' + (cy - r) + 'z';
-      return '<svg viewBox="0 0 110 110" role="img" aria-label="Fase da Lua" style="width:100%;height:auto;display:block;max-width:100%"><circle cx="55" cy="55" r="46" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-opacity=".3"/><g transform="' + (age > MOON_SYN / 2 ? '' : 'translate(110,0) scale(-1,1)') + '"><path d="' + lit + '" fill="#C6A467"/></g></svg>';
+      const fora = 'M55 -15 A70 70 0 1 1 55 125 A70 70 0 1 1 55 -15z';
+      return '<svg viewBox="0 0 110 110" role="img" aria-label="Fase da Lua" style="width:100%;height:auto;display:block;max-width:100%">' +
+        '<circle cx="55" cy="55" r="50" fill="#dfe6ff" opacity=".10" filter="url(#mnGlow)"/>' +
+        '<g transform="rotate(180 55 55)"><use href="#mnSurface"/></g>' +
+        '<g clip-path="url(#mnClip)"><g transform="' + (age > MOON_SYN / 2 ? '' : 'translate(110,0) scale(-1,1)') + '"><path d="' + fora + ' ' + lit + '" fill="#060920" fill-opacity=".94" fill-rule="evenodd" filter="url(#mnBlurT)"/></g></g>' +
+        '<circle cx="55" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".10"/></svg>';
     }
     function sgWheel(hi) {
       const cx = 110, cy = 110, R = 84; let h = '';
@@ -8128,11 +8195,21 @@
       sgPlaceEdit = false; sgSave(); renderScreen();
     }
     function sgPlaceToggle() { sgPlaceEdit = !sgPlaceEdit; renderScreen(); }
+    const SG_GLIFO = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map(g => g + '\uFE0E');
+    function sgSkyLayers(seed) {
+      let sd = 7 + (seed || 0) * 977; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; let h = '';
+      for (let i = 0; i < 34; i++) { const z = (rnd() * 1.8 + .8).toFixed(1); h += '<i style="left:' + (rnd() * 100).toFixed(1) + '%;top:' + (rnd() * 100).toFixed(1) + '%;width:' + z + 'px;height:' + z + 'px;animation-delay:-' + (rnd() * 6).toFixed(1) + 's;animation-duration:' + (2.4 + rnd() * 3).toFixed(1) + 's"></i>'; }
+      return '<div class="sg-layer" aria-hidden="true">' + h + '<span class="sg-shoot" style="left:' + (4 + ((seed || 0) * 17) % 30) + '%;top:' + (4 + ((seed || 0) * 11) % 14) + '%;animation-delay:-' + (((seed || 0) * 2.3) % 7).toFixed(1) + 's"></span><span class="sg-shoot" style="left:' + (40 + ((seed || 0) * 13) % 25) + '%;top:2%;animation-delay:-' + (3.6 + ((seed || 0) * 1.7) % 5).toFixed(1) + 's;animation-duration:9s"></span></div>';
+    }
+    function sgSkyify(html) {
+      let n = 0;
+      return html.replace(/<section class="dx-card([^"]*)">/g, (m, c) => '<section class="dx-card sg-sky' + c + '">' + sgSkyLayers(++n) + '<div class="sg-in">').replace(/<\/section>/g, '</div></section>');
+    }
     function sgPick(i) { sgSel = sgSel === i ? -1 : i; renderScreen(); }
     function sgMoonNatal(me) {
       if (!me.y) return null;
       const T = me.h ? me.h.split(':').map(Number) : [12, 0], at = hh => Date.UTC(me.y, me.m - 1, me.d, hh[0] + 3, hh[1]);
-      const idx = moonSignIdx(at(T));
+      const bu = me.h && me.p ? sgBirthUtc(me) : null, idx = moonSignIdx(bu ? bu.utc : at(T));
       if (me.h) return { idx, certo: true };
       const a = moonSignIdx(at([0, 0])), b = moonSignIdx(at([23, 59]));
       return { idx, certo: a === b, alt: a !== b ? [a, b] : null };
@@ -8157,7 +8234,7 @@
       const y = now.getFullYear(), m = now.getMonth(), dim = new Date(y, m + 1, 0).getDate(), first = (new Date(y, m, 1).getDay() + 6) % 7, hoje = now.getDate();
       let c = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(d => '<div class="dow">' + d + '</div>').join('');
       for (let i = 0; i < first; i++) c += '<div></div>';
-      for (let d = 1; d <= dim; d++) { const age = moonAge(new Date(y, m, d, 12).getTime()); c += '<div style="text-align:center;padding:3px 0;border-radius:12px;' + (d === hoje ? 'outline:2px solid var(--primary)' : '') + '"><div style="width:min(100%,34px);margin:0 auto;color:var(--text-main)" title="' + moonInfo(new Date(y, m, d, 12).getTime()).nome + '">' + moonSvg(age) + '</div><span style="font-size:11px;font-weight:700">' + d + '</span></div>'; }
+      for (let d = 1; d <= dim; d++) { const age = moonAge(new Date(y, m, d, 12).getTime()); c += '<div style="text-align:center;padding:3px 0;border-radius:12px;' + (d === hoje ? 'outline:2px solid #B7A6FF;background:rgba(183,166,255,.14)' : '') + '"><div style="width:min(100%,38px);margin:0 auto" title="' + moonInfo(new Date(y, m, d, 12).getTime()).nome + '">' + moonSvg(age) + '</div><span style="font-size:11px;font-weight:700">' + d + '</span></div>'; }
       return '<div class="dx-cal" style="gap:4px 2px;grid-template-columns:repeat(7,minmax(0,1fr));max-width:420px;margin:0 auto">' + c + '</div>';
     }
     function renderSignos(container) {
@@ -8169,22 +8246,26 @@
       else {
         const x = SG[me], mn = sgMoonNatal(sgData.me), ch = sgChinese(sgData.me), asc = sgAscendant(sgData.me);
         const ascBloco = (sgData.me.p && !sgPlaceEdit) ? '<p class="dx-muted" style="text-align:center;margin:0 0 8px">Nascimento em <b>' + esc(sgData.me.p.n) + '</b> · <button type="button" class="dx-btn sm ghost" onclick="sgPlaceToggle()">Alterar local</button></p>' + (asc && (asc.lon % 30 < 1 || asc.lon % 30 > 29) ? '<p class="dx-muted" style="text-align:center;margin:0 0 8px">O ascendente está quase na virada de signo: um pequeno erro na hora muda o resultado.</p>' : '') : '<div class="dx-stat" style="margin:0 0 10px">' + sgPlaceFields(sgData.me.p) + '<p id="sg-msg" class="dx-msg" aria-live="polite"></p><div class="dx-flex"><button type="button" class="dx-btn sm" onclick="sgSavePlace()">Salvar local</button>' + (sgData.me.p ? '<button type="button" class="dx-btn sm ghost" onclick="sgPlaceToggle()">Cancelar</button>' : '') + '</div></div>';
-        meu = sgWheel(me) + '<h2 style="text-align:center;margin-top:8px;font-size:26px;color:' + SG_COL[x[3]] + '">' + x[0] + '</h2><p class="dx-muted" style="text-align:center;margin-bottom:8px">' + pad2(x[2]) + '/' + pad2(x[1]) + ' a ' + sgFim(me) + ' · ' + x[3] + ' · ' + x[4] + ' · regente ' + x[5] + '</p>' +
-          '<div class="dx-tiles2" style="margin:10px 0"><div class="dx-stat"><small>Sol</small><strong style="font-size:17px">' + x[0] + '</strong></div><div class="dx-stat"><small>Lua natal</small><strong style="font-size:17px">' + (mn ? (mn.certo ? SG[mn.idx][0] : SG[mn.idx][0] + '?') : '—') + '</strong><em>' + (mn ? (mn.certo ? (sgData.me.h ? 'pela hora informada' : 'o dia inteiro') : 'pode ser ' + SG[mn.alt[0]][0] + ' ou ' + SG[mn.alt[1]][0] + ': informe a hora') : 'informe o ano') + '</em></div><div class="dx-stat"><small>Signo chinês</small><strong style="font-size:17px">' + (ch ? (ch.amb ? 'Depende' : ch.t) : '—') + '</strong><em>' + (ch ? (ch.amb ? ch.a + ' ou ' + ch.b + ' (conforme o Ano Novo Chinês)' : '') : 'informe o ano') + '</em></div><div class="dx-stat"><small>Ascendente</small><strong style="font-size:17px">' + (asc ? SG[asc.idx][0] : '—') + '</strong><em>' + (asc ? asc.deg + '° · ' + esc(sgData.me.p.n) + ' · ' + sgUtcTxt(asc.off) : !sgData.me.y ? 'informe o ano' : !sgData.me.h ? 'informe a hora' : !sgData.me.p ? 'informe o local de nascimento' : 'não foi possível calcular') + '</em></div></div>' + ascBloco +
+        const chip = (cls, lab, gl, nome, sub) => '<div class="sg-chip ' + cls + '"><small><span aria-hidden="true">' + gl + '</span> ' + lab + '</small><strong>' + nome + '</strong>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>';
+        const trio = [x, mn ? SG[mn.idx] : null, asc ? SG[asc.idx] : null].filter(Boolean).map(z => String(z[6]).split(', '));
+        const palavras = [0, 1].reduce((r, k) => r.concat(trio.map(a => a[k]).filter(Boolean)), []).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' · ');
+        meu = '<div class="sg-chips">' + chip('sol', 'Sol', SG_GLIFO[me], x[0], '') + chip('lua', 'Lua', mn ? SG_GLIFO[mn.idx] : '☽', mn ? SG[mn.idx][0] + (mn.certo ? '' : '?') : '—', mn ? '' : 'informe o ano') + chip('asc', 'Asc', asc ? SG_GLIFO[asc.idx] : '↑', asc ? SG[asc.idx][0] : '—', asc ? '' : 'informe o local') + '</div><p class="sg-kw">' + palavras + '</p>' +
+          sgWheel(me) + '<h2 style="text-align:center;margin-top:8px;font-size:26px;color:' + SG_COL[x[3]] + '">' + x[0] + '</h2><p class="dx-muted" style="text-align:center;margin-bottom:8px">' + pad2(x[2]) + '/' + pad2(x[1]) + ' a ' + sgFim(me) + ' · ' + x[3] + ' · ' + x[4] + ' · regente ' + x[5] + '</p>' +
+          '<div class="dx-tiles2" style="margin:10px 0"><div class="dx-stat"><small>Lua natal</small><strong style="font-size:17px">' + (mn ? (mn.certo ? SG[mn.idx][0] : SG[mn.idx][0] + '?') : '—') + '</strong><em>' + (mn ? (mn.certo ? (sgData.me.h ? 'pela hora informada' : 'o dia inteiro') : 'pode ser ' + SG[mn.alt[0]][0] + ' ou ' + SG[mn.alt[1]][0] + ': informe a hora') : 'informe o ano') + '</em></div><div class="dx-stat"><small>Signo chinês</small><strong style="font-size:17px">' + (ch ? (ch.amb ? 'Depende' : ch.t) : '—') + '</strong><em>' + (ch ? (ch.amb ? ch.a + ' ou ' + ch.b + ' (conforme o Ano Novo Chinês)' : '') : 'informe o ano') + '</em></div><div class="dx-stat" style="grid-column:1/-1"><small>Ascendente</small><strong style="font-size:17px">' + (asc ? SG[asc.idx][0] : '—') + '</strong><em>' + (asc ? asc.deg + '° · ' + esc(sgData.me.p.n) + ' · ' + sgUtcTxt(asc.off) : !sgData.me.y ? 'informe o ano' : !sgData.me.h ? 'informe a hora' : !sgData.me.p ? 'informe o local de nascimento' : 'não foi possível calcular') + '</em></div></div>' + ascBloco +
           '<p class="dx-muted" style="text-align:center;margin-bottom:8px">Palavras-chave da tradição: <b>' + x[6] + '</b></p><div class="dx-flex" style="justify-content:center"><button type="button" class="dx-btn sm ghost" onclick="sgClear()">Trocar dados</button></div>';
       }
       const fases = [['Lua nova', 0], ['Quarto crescente', MOON_SYN / 4], ['Lua cheia', MOON_SYN / 2], ['Quarto minguante', MOON_SYN * 3 / 4]].map(f => [f[0], ms + (((f[1] - mo.age) % MOON_SYN + MOON_SYN) % MOON_SYN) * 86400000]).sort((a, b) => a[1] - b[1]);
       const cont = {}; pdData.people.filter(p => p.bm).forEach(p => { const e = SG[sgIdx(p.bm, p.bd)][3]; cont[e] = (cont[e] || 0) + 1; }); const totEl = Object.values(cont).reduce((a, b) => a + b, 0);
       const pessoas = pdData.people.filter(p => p.bm).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(p => { const i = sgIdx(p.bm, p.bd), af = me >= 0 ? sgAfin(me, i) : null; return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border-color);font-size:13px"><span><b>' + esc(p.name) + '</b> · ' + SG[i][0] + ' <span class="dx-muted">' + SG[i][3] + '</span></span>' + (af ? '<span class="dx-muted" style="text-align:right">' + af.t + '</span>' : '') + '</div>'; }).join('');
-      container.innerHTML = '<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Vida</p><h1 class="font-serif-display text-3xl font-bold">Signos & Lua</h1><p class="text-xs md:text-sm text-[#8B7D95]">Calculado pela data de nascimento e pelo calendário. Nada aqui é inventado nem previsão do seu dia.</p></header><div class="dx-grid">' +
+      container.innerHTML = sgSkyify('<header class="mb-6"><p class="text-xs uppercase font-bold tracking-widest text-[#A56ABD]">Vida</p><h1 class="font-serif-display text-3xl font-bold">Signos & Lua</h1><p class="text-xs md:text-sm text-[#8B7D95]">Calculado pela data de nascimento e pelo calendário. Nada aqui é inventado nem previsão do seu dia.</p></header><div class="dx-grid">' +
         '<section class="dx-card"><div class="dx-head"><h2>Meu mapa</h2></div>' + meu + '</section>' +
         '<section class="dx-card"><div class="dx-head"><h2>Céu de hoje</h2></div><div class="dx-tiles2" style="grid-template-columns:1fr 1fr"><div class="dx-stat"><small>Sol em</small><strong style="font-size:17px;color:' + SG_COL[SG[sol][3]] + '">' + SG[sol][0] + '</strong><em>dia ' + span.dia + ' de ' + span.tot + ' · muda em ' + fmtDM(isoDay(span.fim)) + '</em></div><div class="dx-stat"><small>Lua em</small><strong style="font-size:17px;color:' + SG_COL[SG[luaI][3]] + '">' + SG[luaI][0] + '</strong><em>' + (ing ? 'muda para ' + SG[ing.idx][0] + ' em ' + fm(ing.ms) + ' às ' + hhmm(ing.ms) : '') + '</em></div></div>' +
-        '<div style="display:flex;align-items:center;gap:16px;margin-top:14px"><div style="width:72px;flex:0 0 72px;color:var(--text-main)">' + moonSvg(mo.age) + '</div><div><p style="font-size:19px;font-weight:700;font-family:Fraunces,serif">' + mo.nome + '</p><p class="dx-muted">Iluminação ≈ ' + Math.round(mo.f * 100) + '% · ' + Math.round(mo.age) + ' dias desde a nova</p></div></div>' +
+        '<div style="display:flex;align-items:center;gap:16px;margin-top:14px"><div style="width:88px;flex:0 0 88px">' + moonSvg(mo.age) + '</div><div><p style="font-size:19px;font-weight:700;font-family:Fraunces,serif">' + mo.nome + '</p><p class="dx-muted">Iluminação ≈ ' + Math.round(mo.f * 100) + '% · ' + Math.round(mo.age) + ' dias desde a nova</p></div></div>' +
         '<p class="dx-lbl">Próximas fases (aproximadas, até 1 dia de diferença)</p>' + fases.map(f => '<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0"><span>' + f[0] + '</span><b>' + fm(f[1]) + '</b></div>').join('') + '</section>' +
         '<section class="dx-card dx-span2"><div class="dx-head"><h2>Calendário da Lua · ' + PT_MESES[now.getMonth()] + '</h2></div>' + sgMoonMonth(now) + '</section>' +
         '<section class="dx-card dx-span2"><div class="dx-head"><h2>Todos os signos</h2></div><div class="dx-flex">' + SG.map((x, i) => '<button type="button" class="dx-sel" aria-pressed="' + (sgSel === i) + '" style="border-color:' + SG_COL[x[3]] + '" onclick="sgPick(' + i + ')">' + x[0] + '</button>').join('') + '</div>' + (sgSel >= 0 ? sgDetailHtml(sgSel) : '<p class="dx-empty">Toque num signo para ver datas, elemento, regente e afinidades.</p>') + '</section>' +
         '<section class="dx-card dx-span2"><div class="dx-head"><h2>Pessoas e afinidade</h2></div>' + (pessoas ? pessoas + (totEl ? '<p class="dx-lbl">Elementos entre as pessoas cadastradas</p><div class="dx-flex">' + ['Fogo', 'Terra', 'Ar', 'Água'].map(e => '<span class="dx-badge" style="background:' + SG_COL[e] + '22;color:' + SG_COL[e] + '">' + e + ': ' + (cont[e] || 0) + '</span>').join('') + '</div>' : '') : '<p class="dx-empty">Cadastre aniversários em Pessoas & Datas e o signo de cada pessoa aparece aqui sozinho.</p>') + '</section></div>' +
-        '<p class="dx-muted" style="margin:16px 4px">Astrologia é uma tradição simbólica, sem comprovação científica. Sol e fases da Lua seguem o calendário; o signo da Lua usa cálculo astronômico aproximado, e a afinidade segue só a regra clássica dos elementos. Quem nasce nos dias de troca de signo pode ser de um signo ou do outro, dependendo do horário e do ano. O ascendente usa data, hora e local de nascimento (o fuso e o horário de verão da época vêm do calendário do aparelho) e muda de signo a cada duas horas, mais ou menos: precisa da hora exata.</p>';
+        '<p class="dx-muted" style="margin:16px 4px">Astrologia é uma tradição simbólica, sem comprovação científica. Sol e fases da Lua seguem o calendário; o signo da Lua usa cálculo astronômico aproximado, e a afinidade segue só a regra clássica dos elementos. Quem nasce nos dias de troca de signo pode ser de um signo ou do outro, dependendo do horário e do ano. O ascendente usa data, hora e local de nascimento (o fuso e o horário de verão da época vêm do calendário do aparelho) e muda de signo a cada duas horas, mais ou menos: precisa da hora exata.</p>');
     }
     hydrateIcons();
     initTheme();
